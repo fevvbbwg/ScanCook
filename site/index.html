@@ -37,6 +37,12 @@
       .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 1px solid var(--green); border-radius: 13px; background: var(--green); color: white; text-decoration: none; font-size: 14px; font-weight: 750; }
       .button.secondary { background: transparent; color: var(--green); }
       .proofline { margin-top: 24px; color: #748179; font-size: 12px; line-height: 1.7; }
+      .video-stage { position: relative; display: flex; min-height: 650px; align-items: center; justify-content: center; margin: 0; padding: 26px; border: 1px solid #dce6d9; border-radius: 32px; background: radial-gradient(ellipse at 50% 15%, #e2eee1, #f7f8f3 70%); }
+      .video-stage video { display: block; width: min(73%, 310px); border: 7px solid #19251e; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px #1b302025; }
+      .video-stage figcaption { position: absolute; right: 20px; bottom: 24px; max-width: 165px; padding: 12px 14px; border: 1px solid #dce6d9; border-radius: 14px; background: #fff; color: var(--green); box-shadow: 0 12px 32px #1b302017; font-size: 12px; font-weight: 800; line-height: 1.5; }
+      .demo-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 35px; align-items: center; margin-bottom: 52px; }
+      .demo-layout h3 { margin: 0 0 14px; font-size: 27px; letter-spacing: -.05em; }
+      .demo-layout p { color: var(--muted); line-height: 1.8; word-break: keep-all; }
       .demo { min-height: 620px; padding: 30px; border: 1px solid #dce6d9; border-radius: 32px; background: linear-gradient(150deg, #e5f0e3, #f9faf5 70%); box-shadow: 0 30px 70px #254d3010; }
       .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--green); font-size: 12px; font-weight: 800; }
       .demo-top span:last-child { color: var(--muted); font-size: 11px; font-weight: 600; }
@@ -90,6 +96,9 @@
       .closing-links a { color: var(--green); font-weight: 700; text-decoration: none; }
       @media (max-width: 800px) {
         .hero { grid-template-columns: 1fr; gap: 36px; padding: 48px 0 55px; }
+        .demo-layout { grid-template-columns: 1fr; }
+        .video-stage { min-height: 560px; }
+        .video-stage video { width: min(63%, 270px); }
         .demo { min-height: 570px; }
         .math { grid-template-columns: 1fr; }
         .math-copy { padding: 32px 28px 0; }
@@ -101,6 +110,9 @@
         .wrap { width: min(100% - 28px, 1120px); }
         .nav { height: 64px; }
         .nav a { font-size: 12px; }
+        .video-stage { min-height: 520px; padding: 16px; border-radius: 23px; }
+        .video-stage video { width: min(69%, 240px); border-width: 5px; }
+        .video-stage figcaption { right: 8px; bottom: 10px; max-width: 140px; font-size: 10px; }
         .demo { min-height: 520px; padding: 19px; border-radius: 23px; }
         .demo-controls button { font-size: 12px; }
         .compare { grid-template-columns: 1fr; }
@@ -125,22 +137,17 @@
           <p class="lead">두부조림과 간장계란밥, 어떤 순서로 만들까요? 냉장고 재고를 두 번 쓰지 않도록 순서를 비교하고, 부족해질 재료를 이틀 계획과 장보기 목록에 연결합니다.</p>
           <div class="actions">
             <a class="button" href="https://github.com/fevvbbwg/ScanCook">코드와 실행 방법 보기 <span>↗</span></a>
-            <a class="button secondary" href="#order-demo">요리 순서 직접 바꿔보기 <span>↗</span></a>
+            <a class="button secondary" href="#order-demo">결과 직접 바꿔보기 <span>↗</span></a>
           </div>
           <p class="proofline">React Native · Spring Boot · H2 / MariaDB<br />Android 에뮬레이터에서 재고 비교부터 계획 저장까지 확인</p>
         </div>
-        <div class="demo" id="order-demo" aria-label="두 요리 순서에 따른 장보기 결과 비교">
-          <div class="demo-top"><span>↔ 두 순서 비교하기</span><span>2026-12-08 로컬 시연 데이터</span></div>
-          <h2>같은 냉장고, 다른 장보기</h2>
-          <div class="demo-controls" role="group" aria-label="요리 순서 선택">
-            <button type="button" data-scenario="a" aria-pressed="true">A · 두부조림 먼저</button>
-            <button type="button" data-scenario="b" aria-pressed="false">B · 간장계란밥 먼저</button>
-          </div>
-          <div class="demo-schedule"><div><small>오늘 · 2인분</small><strong id="demo-today">두부조림</strong></div><div><small>내일 · 2인분</small><strong id="demo-tomorrow">간장계란밥</strong></div></div>
-          <div class="demo-result" id="demo-result" aria-live="polite"><small>새 장보기 목록에 추가</small><strong id="demo-count">0종</strong><p id="demo-item">기존 장보기 목록 1종 반영</p></div>
-          <p class="demo-reason" id="demo-reason">소비기한이 오늘까지인 두부 300g을 오늘 사용합니다. 간장 10ml는 기존 장보기 목록에 있습니다.</p>
-          <div class="demo-foot"><span>4초마다 자동 비교 · 버튼으로 직접 선택</span><a href="#screenshots">실제 앱 화면 보기 ↓</a></div>
-        </div>
+        <figure class="video-stage" id="actual-demo">
+          <video autoplay muted loop playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/compare-live.png" aria-label="실제 앱에서 두부조림과 간장계란밥의 순서를 바꿔 새 장보기 목록 0종과 1종을 비교하는 13초 영상">
+            <source src="assets/order-switch.mp4" type="video/mp4" />
+            <a href="assets/order-switch.mp4">실제 앱 시연 영상 보기</a>
+          </video>
+          <figcaption>실제 Android 앱 녹화<br />A 0종 ↔ B 1종</figcaption>
+        </figure>
       </section>
 
       <section class="section" id="screenshots">
@@ -148,6 +155,21 @@
           <span class="kicker">The decision</span>
           <h2>레시피 두 개, 순서는 두 가지.<br />장보기 결과는 달라집니다.</h2>
           <p>같은 냉장고를 기준으로 메뉴 순서를 바꿔 비교합니다. 먼저 고른 요리에서 이미 배정한 재료를 다음 요리가 다시 쓸 수 없게 계산합니다.</p>
+        </div>
+        <div class="demo-layout">
+          <div><h3>영상의 결과를 직접 바꿔 보세요.</h3><p>2026-12-08 로컬 앱 시연에서 확인한 A/B 결과입니다. 오늘 두부를 쓰면 새 목록이 0종이고, 내일로 미루면 소비기한이 지나 두부 300g을 사야 합니다.</p></div>
+          <div class="demo" id="order-demo" aria-label="두 요리 순서에 따른 장보기 결과 비교">
+            <div class="demo-top"><span>↔ 두 순서 비교하기</span><span>2026-12-08 로컬 시연 데이터</span></div>
+            <h2>같은 냉장고, 다른 장보기</h2>
+            <div class="demo-controls" role="group" aria-label="요리 순서 선택">
+              <button type="button" data-scenario="a" aria-pressed="true">A · 두부조림 먼저</button>
+              <button type="button" data-scenario="b" aria-pressed="false">B · 간장계란밥 먼저</button>
+            </div>
+            <div class="demo-schedule"><div><small>오늘 · 2인분</small><strong id="demo-today">두부조림</strong></div><div><small>내일 · 2인분</small><strong id="demo-tomorrow">간장계란밥</strong></div></div>
+            <div class="demo-result" id="demo-result" aria-live="polite"><small>새 장보기 목록에 추가</small><strong id="demo-count">0종</strong><p id="demo-item">기존 장보기 목록 1종 반영</p></div>
+            <p class="demo-reason" id="demo-reason">소비기한이 오늘까지인 두부 300g을 오늘 사용합니다. 간장 10ml는 기존 장보기 목록에 있습니다.</p>
+            <div class="demo-foot"><span>4초마다 자동 비교 · 버튼으로 직접 선택</span><a href="#screenshots">실제 앱 화면 보기 ↓</a></div>
+          </div>
         </div>
         <div class="compare">
           <article class="compare-card">

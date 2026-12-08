@@ -9,7 +9,7 @@
 | --- | --- |
 | 소비기한이 오늘까지인 두부 300g을 사용 → **새 목록 추가 0종** | 두부조림을 내일로 미룸 → **두부 300g 추가 1종** |
 
-같은 냉장고와 두 레시피인데 결과가 달라집니다. [순서를 직접 바꿔 보는 짧은 시연](https://fevvbbwg.github.io/ScanCook/#order-demo)은 2026-12-08 로컬 앱에서 확인한 수치를 사용합니다.
+같은 냉장고와 두 레시피인데 결과가 달라집니다. [실제 Android 앱의 13초 녹화](https://fevvbbwg.github.io/ScanCook/#actual-demo)에서 순서를 바꾸는 순간을 볼 수 있습니다. [직접 바꿔 보는 비교 화면](https://fevvbbwg.github.io/ScanCook/#order-demo)은 2026-12-08 로컬 앱에서 확인한 수치를 사용합니다.
 
 <p align="center">
   <img src="screenshots/compare-live.png" width="320" alt="두 요리의 순서를 비교하고 부족한 재료를 확인하는 화면" />
@@ -19,6 +19,7 @@
 
 <p align="center">
   <strong>01 · 순서를 바꿔 비교</strong>　→　<strong>02 · 필요한 재료 확인</strong>　→　<strong>03 · 이틀 계획에 저장</strong><br />
+  <a href="https://fevvbbwg.github.io/ScanCook/#actual-demo">실제 앱 13초 녹화 보기</a> ·
   <a href="https://fevvbbwg.github.io/ScanCook/#order-demo">요리 순서 직접 바꿔 보기</a> ·
   <a href="TECHNICAL_NOTES.md">기술 설계와 구현 보기</a>
 </p>
