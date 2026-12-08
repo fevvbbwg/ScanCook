@@ -13,6 +13,7 @@
 
 <p align="center">
   <strong>01 · 순서를 바꿔 비교</strong>　→　<strong>02 · 필요한 재료 확인</strong>　→　<strong>03 · 이틀 계획에 저장</strong><br />
+  <a href="https://fevvbbwg.github.io/ScanCook/">프로젝트 쇼케이스 보기</a> ·
   <a href="screenshots/demo.mp4">18초 시연 영상 보기</a> · <a href="TECHNICAL_NOTES.md">기술 설계와 구현 보기</a>
 </p>
 
