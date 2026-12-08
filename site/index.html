@@ -37,13 +37,24 @@
       .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 1px solid var(--green); border-radius: 13px; background: var(--green); color: white; text-decoration: none; font-size: 14px; font-weight: 750; }
       .button.secondary { background: transparent; color: var(--green); }
       .proofline { margin-top: 24px; color: #748179; font-size: 12px; line-height: 1.7; }
-      .screens { position: relative; display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 620px; padding: 30px; border: 1px solid #e5e9e1; border-radius: 32px; background: radial-gradient(ellipse at 50% 15%, #e2eee1 0, #f7f8f3 66%); }
-      .screen { display: block; width: min(44%, 255px); height: auto; border: 7px solid #19251e; border-radius: 26px; background: white; box-shadow: 0 28px 70px #1b30201d; }
-      .screen:first-child { transform: translateY(-18px) rotate(-2deg); }
-      .screen:last-child { transform: translateY(20px) rotate(2deg); }
-      .floating { position: absolute; right: 5%; bottom: 9%; padding: 14px 18px; border: 1px solid #dfebdf; border-radius: 17px; background: white; box-shadow: 0 16px 45px #193c251c; }
-      .floating small { display: block; color: var(--muted); font-size: 11px; }
-      .floating strong { display: block; margin-top: 5px; color: var(--green); font-size: 16px; }
+      .demo { min-height: 620px; padding: 30px; border: 1px solid #dce6d9; border-radius: 32px; background: linear-gradient(150deg, #e5f0e3, #f9faf5 70%); box-shadow: 0 30px 70px #254d3010; }
+      .demo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--green); font-size: 12px; font-weight: 800; }
+      .demo-top span:last-child { color: var(--muted); font-size: 11px; font-weight: 600; }
+      .demo h2 { margin: 18px 0 20px; font-size: 25px; }
+      .demo-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .demo-controls button { min-height: 46px; padding: 8px; border: 1px solid #cbdccc; border-radius: 12px; background: #fff; color: #53675a; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+      .demo-controls button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+      .demo-schedule { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+      .demo-schedule div { min-height: 89px; padding: 15px; border: 1px solid #e2e8df; border-radius: 15px; background: #fff; }
+      .demo-schedule small { display: block; margin-bottom: 9px; color: var(--muted); font-size: 11px; }
+      .demo-schedule strong { font-size: 17px; }
+      .demo-result { padding: 22px; border-radius: 20px; background: #173d2d; color: white; }
+      .demo-result small { display: block; color: #bdd5c3; font-size: 12px; }
+      .demo-result strong { display: block; margin: 8px 0 2px; font-size: 46px; line-height: 1.05; letter-spacing: -.06em; }
+      .demo-result p { margin: 9px 0 0; color: #d6e4d9; font-size: 14px; }
+      .demo-reason { min-height: 73px; margin: 17px 0 0; color: #475e4d; font-size: 13px; line-height: 1.7; word-break: keep-all; }
+      .demo-foot { display: flex; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid #d6e2d4; color: var(--muted); font-size: 11px; }
+      .demo-foot a { color: var(--green); font-weight: 800; text-decoration: none; }
       .section { padding: 88px 0; border-top: 1px solid var(--line); }
       .section-head { max-width: 710px; margin-bottom: 34px; }
       .kicker { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
@@ -79,8 +90,7 @@
       .closing-links a { color: var(--green); font-weight: 700; text-decoration: none; }
       @media (max-width: 800px) {
         .hero { grid-template-columns: 1fr; gap: 36px; padding: 48px 0 55px; }
-        .screens { min-height: 540px; }
-        .screen { width: min(43%, 230px); }
+        .demo { min-height: 570px; }
         .math { grid-template-columns: 1fr; }
         .math-copy { padding: 32px 28px 0; }
         .ledger { margin: 22px; }
@@ -91,9 +101,8 @@
         .wrap { width: min(100% - 28px, 1120px); }
         .nav { height: 64px; }
         .nav a { font-size: 12px; }
-        .screens { min-height: 445px; gap: 10px; padding: 18px; border-radius: 23px; }
-        .screen { border-width: 5px; border-radius: 19px; }
-        .floating { right: 3%; bottom: 6%; padding: 11px 13px; }
+        .demo { min-height: 520px; padding: 19px; border-radius: 23px; }
+        .demo-controls button { font-size: 12px; }
         .compare { grid-template-columns: 1fr; }
         .compare-card img { height: 250px; }
         .steps { gap: 8px; }
@@ -116,18 +125,25 @@
           <p class="lead">두부조림과 간장계란밥, 어떤 순서로 만들까요? 냉장고 재고를 두 번 쓰지 않도록 순서를 비교하고, 부족해질 재료를 이틀 계획과 장보기 목록에 연결합니다.</p>
           <div class="actions">
             <a class="button" href="https://github.com/fevvbbwg/ScanCook">코드와 실행 방법 보기 <span>↗</span></a>
-            <a class="button secondary" href="https://github.com/fevvbbwg/ScanCook/blob/main/screenshots/demo.mp4">18초 시연 보기 <span>▶</span></a>
+            <a class="button secondary" href="#order-demo">요리 순서 직접 바꿔보기 <span>↗</span></a>
           </div>
           <p class="proofline">React Native · Spring Boot · H2 / MariaDB<br />Android 에뮬레이터에서 재고 비교부터 계획 저장까지 확인</p>
         </div>
-        <div class="screens" aria-label="앱의 오늘 내일 비교와 저장된 장보기 화면">
-          <img class="screen" src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/compare-live.png" alt="두 요리의 순서를 바꿔 재고 사용을 비교하는 ScanCook 화면" />
-          <img class="screen" src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/plan-list.png" alt="오늘과 내일의 요리 계획이 장보기 목록에 저장된 화면" />
-          <div class="floating"><small>이틀 계획을 저장하면</small><strong>필요한 재료가 목록으로</strong></div>
+        <div class="demo" id="order-demo" aria-label="두 요리 순서에 따른 장보기 결과 비교">
+          <div class="demo-top"><span>↔ 두 순서 비교하기</span><span>2026-12-08 로컬 시연 데이터</span></div>
+          <h2>같은 냉장고, 다른 장보기</h2>
+          <div class="demo-controls" role="group" aria-label="요리 순서 선택">
+            <button type="button" data-scenario="a" aria-pressed="true">A · 두부조림 먼저</button>
+            <button type="button" data-scenario="b" aria-pressed="false">B · 간장계란밥 먼저</button>
+          </div>
+          <div class="demo-schedule"><div><small>오늘 · 2인분</small><strong id="demo-today">두부조림</strong></div><div><small>내일 · 2인분</small><strong id="demo-tomorrow">간장계란밥</strong></div></div>
+          <div class="demo-result" id="demo-result" aria-live="polite"><small>새 장보기 목록에 추가</small><strong id="demo-count">0종</strong><p id="demo-item">기존 장보기 목록 1종 반영</p></div>
+          <p class="demo-reason" id="demo-reason">소비기한이 오늘까지인 두부 300g을 오늘 사용합니다. 간장 10ml는 기존 장보기 목록에 있습니다.</p>
+          <div class="demo-foot"><span>4초마다 자동 비교 · 버튼으로 직접 선택</span><a href="#screenshots">실제 앱 화면 보기 ↓</a></div>
         </div>
       </section>
 
-      <section class="section">
+      <section class="section" id="screenshots">
         <div class="section-head">
           <span class="kicker">The decision</span>
           <h2>레시피 두 개, 순서는 두 가지.<br />장보기 결과는 달라집니다.</h2>
@@ -200,5 +216,36 @@
         </nav>
       </footer>
     </main>
+    <script>
+      const scenarios = {
+        a: { today: '두부조림', tomorrow: '간장계란밥', count: '0종', item: '기존 장보기 목록 1종 반영', reason: '소비기한이 오늘까지인 두부 300g을 오늘 사용합니다. 간장 10ml는 기존 장보기 목록에 있습니다.' },
+        b: { today: '간장계란밥', tomorrow: '두부조림', count: '1종', item: '두부 300g 추가 · 기존 간장 10ml 반영', reason: '두부조림을 내일로 미루면 두부 300g의 소비기한이 지나, 새 장보기 목록에 추가됩니다.' }
+      };
+      const buttons = document.querySelectorAll('[data-scenario]');
+      const result = document.getElementById('demo-result');
+      let selected = 'a';
+      let timer;
+      function showScenario(key) {
+        selected = key;
+        const data = scenarios[key];
+        document.getElementById('demo-today').textContent = data.today;
+        document.getElementById('demo-tomorrow').textContent = data.tomorrow;
+        document.getElementById('demo-count').textContent = data.count;
+        document.getElementById('demo-item').textContent = data.item;
+        document.getElementById('demo-reason').textContent = data.reason;
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scenario === key)));
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          result.animate([{ opacity: .65, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300 });
+        }
+      }
+      function startLoop() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        clearInterval(timer);
+        timer = setInterval(() => showScenario(selected === 'a' ? 'b' : 'a'), 4000);
+      }
+      buttons.forEach(button => button.addEventListener('click', () => { showScenario(button.dataset.scenario); startLoop(); }));
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else startLoop(); });
+      startLoop();
+    </script>
   </body>
 </html>

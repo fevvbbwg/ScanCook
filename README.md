@@ -5,6 +5,12 @@
   순서를 바꿔 보고, 내일 부족해질 재료를 장보기 목록에 반영하세요.
 </p>
 
+| 순서 A · 오늘 두부조림 | 순서 B · 오늘 간장계란밥 |
+| --- | --- |
+| 소비기한이 오늘까지인 두부 300g을 사용 → **새 목록 추가 0종** | 두부조림을 내일로 미룸 → **두부 300g 추가 1종** |
+
+같은 냉장고와 두 레시피인데 결과가 달라집니다. [순서를 직접 바꿔 보는 짧은 시연](https://fevvbbwg.github.io/ScanCook/#order-demo)은 2026-12-08 로컬 앱에서 확인한 수치를 사용합니다.
+
 <p align="center">
   <img src="screenshots/compare-live.png" width="320" alt="두 요리의 순서를 비교하고 부족한 재료를 확인하는 화면" />
   &nbsp;&nbsp;
@@ -13,8 +19,8 @@
 
 <p align="center">
   <strong>01 · 순서를 바꿔 비교</strong>　→　<strong>02 · 필요한 재료 확인</strong>　→　<strong>03 · 이틀 계획에 저장</strong><br />
-  <a href="https://fevvbbwg.github.io/ScanCook/">프로젝트 쇼케이스 보기</a> ·
-  <a href="screenshots/demo.mp4">18초 시연 영상 보기</a> · <a href="TECHNICAL_NOTES.md">기술 설계와 구현 보기</a>
+  <a href="https://fevvbbwg.github.io/ScanCook/#order-demo">요리 순서 직접 바꿔 보기</a> ·
+  <a href="TECHNICAL_NOTES.md">기술 설계와 구현 보기</a>
 </p>
 
 재료를 기록하고 레시피를 찾는 데서 끝나지 않습니다. **두 요리의 순서를 바꾸면 어떤 재료가 부족해지는지** 비교하고, 영수증으로 확인한 구매량과 실제 조리량을 반영해 다음 요리의 예상 재고를 다시 계산합니다.
@@ -52,7 +58,7 @@
 | <img src="screenshots/tomorrow.png" width="320" alt="현재 간장 505ml와 다음 요리 후 예상 485ml" /> |
 | 다음 요리에 20ml를 배정하면 485ml가 남습니다. 확정 재고 505ml와 미래 예상 485ml를 구분합니다. |
 
-화면과 [시연 영상](screenshots/demo.mp4)은 Android 에뮬레이터의 로컬 테스트 계정에서 촬영했습니다. 오늘·내일 비교와 날짜별 저장 화면은 2026-12-08 실행에서 다시 촬영했습니다. 재고 변화와 485ml 예상 장면은 앞선 시연 실행 화면이며 모두 개발용 테스트 데이터입니다.
+화면은 Android 에뮬레이터의 로컬 테스트 계정에서 촬영했습니다. 오늘·내일 비교와 날짜별 저장 화면은 2026-12-08 실행에서 다시 촬영했습니다. 재고 변화와 485ml 예상 장면은 앞선 시연 실행 화면이며 모두 개발용 테스트 데이터입니다.
 
 ## 한 번의 요리가 끝날 때까지
 
