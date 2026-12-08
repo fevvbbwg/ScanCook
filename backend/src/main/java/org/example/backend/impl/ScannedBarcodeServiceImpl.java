@@ -22,7 +22,7 @@ public class ScannedBarcodeServiceImpl implements ScannedBarcodeService {
     }
 
     @Override
-    public List<ScannedBarcode> getAll() {
-        return repository.findAll();
+    public List<ScannedBarcode> getByUserID(String userID) {
+        return repository.findTop100ByUserIDOrderByScannedAtDesc(userID);
     }
 }

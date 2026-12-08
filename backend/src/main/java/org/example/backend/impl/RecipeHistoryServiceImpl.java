@@ -9,8 +9,11 @@ import org.example.backend.Repository.RecipeHistoryRepository;
 import org.example.backend.Repository.UserRepository;
 import org.example.backend.Service.RecipeHistoryService;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,27 +32,42 @@ public class RecipeHistoryServiceImpl implements RecipeHistoryService {
     }
 
     @Override
-    public void saveRecipeHistory(String userID, String title, String recipeIdStr, String imageUrl) {
-        User user = userRepository.findById(Long.valueOf(userID)).orElse(null);
+    public void saveRecipeHistory(String userID, String recipeIdStr) {
+        User user = userRepository.findById(userID)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
 
         // 🔹 RCP_SNO(Long) 조회
-        RecipeDetail recipeDetail = recipeDetailRepository.findByRcpSnoNative(Long.valueOf(recipeIdStr))
-                .orElse(null);
+        Long recipeId;
+        try {
+            recipeId = Long.valueOf(recipeIdStr);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("레시피를 다시 선택해 주세요.");
+        }
+        RecipeDetail recipeDetail = recipeDetailRepository.findByRcpSnoNative(recipeId)
+                .orElseThrow(() -> new IllegalArgumentException("레시피를 찾을 수 없습니다."));
 
-        RecipeHistory history = new RecipeHistory();
+        RecipeHistory history = recipeHistoryRepository
+                .findFirstByUser_UserIDAndRecipeDetail_RcpSno(userID, recipeId)
+                .orElseGet(RecipeHistory::new);
         history.setUser(user);
-        history.setTitle(title);
+        history.setTitle(recipeDetail.getRcpTtl());
         history.setRecipeDetail(recipeDetail);
-        history.setImageUrl(imageUrl);
+        history.setImageUrl(recipeDetail.getRcpImgUrl());
+        history.setCreatedAt(LocalDateTime.now());
 
         recipeHistoryRepository.save(history);
     }
 
     @Override
     public List<RecipeHistoryDTO> getUserRecipeHistory(String userID) {
-        return recipeHistoryRepository.findByUser_UserID(userID)
-                .stream()
-                .map(RecipeHistoryDTO::new)
-                .collect(Collectors.toList());
+        LinkedHashMap<Long, RecipeHistoryDTO> latest = new LinkedHashMap<>();
+        for (RecipeHistory item : recipeHistoryRepository.findByUser_UserIDOrderByCreatedAtDesc(
+                userID, PageRequest.of(0, 100))) {
+            if (item.getRecipeDetail() != null) {
+                latest.putIfAbsent(item.getRecipeDetail().getRcpSno(), new RecipeHistoryDTO(item));
+            }
+            if (latest.size() >= 30) break;
+        }
+        return List.copyOf(latest.values());
     }
 }

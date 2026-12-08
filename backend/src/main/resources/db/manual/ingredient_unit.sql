@@ -1,0 +1,1 @@
+ALTER TABLE ingredient ADD COLUMN unit VARCHAR(20) NULL DEFAULT '개';

@@ -1,42 +1,60 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   FlatList,
-  Image,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   TextInput,
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { API_BASE_URL } from '../../config';
+import ImageWithFallback from '../../components/ImageWithFallback';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
 
 const SearchResults = () => {
   const route = useRoute();
   const navigation = useNavigation();
-  const { keyword: initialKeyword } = route.params;
+  const initialKeyword = route.params?.keyword || '';
 
   const [keyword, setKeyword] = useState(initialKeyword);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const latestRequest = useRef(0);
 
   const fetchSearchResults = async (term) => {
+    const query = term.trim();
+    if (!query) {
+      latestRequest.current += 1;
+      setLoading(false);
+      setResults([]);
+      setLoadError(false);
+      return;
+    }
+    const requestId = latestRequest.current + 1;
+    latestRequest.current = requestId;
     setLoading(true);
+    setLoadError(false);
     try {
-      const response = await fetch(
-        ``
-      );
+      const params = new URLSearchParams({ keyword: query });
+      const response = await fetchWithTimeout(`${API_BASE_URL}/api/recipes/search?${params.toString()}`);
       if (!response.ok) throw new Error(`HTTP status ${response.status}`);
       const data = await response.json();
-      setResults(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error('검색 실패:', error.message);
+      if (latestRequest.current === requestId) setResults(Array.isArray(data) ? data : []);
+    } catch {
+      if (latestRequest.current === requestId) {
+        setLoadError(true);
+        setResults([]);
+      }
     } finally {
-      setLoading(false);
+      if (latestRequest.current === requestId) setLoading(false);
     }
   };
 
   useEffect(() => {
+    setKeyword(initialKeyword);
     fetchSearchResults(initialKeyword);
   }, [initialKeyword]);
 
@@ -47,7 +65,7 @@ const SearchResults = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.root}>
       {/* 🔍 검색창 */}
       <View style={styles.searchContainer}>
         <TextInput
@@ -55,11 +73,12 @@ const SearchResults = () => {
           placeholder="레시피 검색"
           value={keyword}
           onChangeText={setKeyword}
+          maxLength={80}
           returnKeyType="search"
           onSubmitEditing={handleSearch}
         />
-        <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
-          <Text style={{ color: 'white', fontWeight: 'bold' }}>검색</Text>
+        <TouchableOpacity style={styles.searchButton} onPress={handleSearch} disabled={loading}>
+          <Text style={styles.searchButtonText}>{loading ? '검색 중' : '검색'}</Text>
         </TouchableOpacity>
       </View>
 
@@ -69,6 +88,13 @@ const SearchResults = () => {
           <ActivityIndicator size="large" color="#007bff" />
           <Text>검색 중...</Text>
         </View>
+      ) : loadError ? (
+        <View style={styles.center}>
+          <Text>검색에 실패했어요. 연결 상태를 확인해 주세요.</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={() => fetchSearchResults(keyword)}>
+            <Text style={styles.retryText}>다시 검색</Text>
+          </TouchableOpacity>
+        </View>
       ) : results.length === 0 ? (
         <View style={styles.center}>
           <Text>검색 결과가 없습니다 😥</Text>
@@ -76,14 +102,14 @@ const SearchResults = () => {
       ) : (
         <FlatList
           data={results}
-          keyExtractor={(item) => item.rcpSno.toString()}
+          keyExtractor={(item, index) => String(item.rcpSno || index)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.card}
               onPress={() => navigation.navigate('RecipeDetail', { id: item.rcpSno })}
             >
-              <Image source={{ uri: item.rcpImgUrl }} style={styles.image} />
+              <ImageWithFallback uri={item.rcpImgUrl} style={styles.image} />
               <Text style={styles.title}>{item.rcpTtl}</Text>
             </TouchableOpacity>
           )}
@@ -94,6 +120,8 @@ const SearchResults = () => {
 };
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
+  searchButtonText: { color: '#FFFFFF', fontWeight: 'bold' },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -140,6 +168,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  retryButton: { marginTop: 12, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: '#315B43' },
+  retryText: { color: '#FFFFFF', fontWeight: '700' },
+  imageFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#E8EFE4' },
+  fallbackText: { color: '#536253', fontSize: 12 },
 });
 
 export default SearchResults;

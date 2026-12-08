@@ -1,6 +1,5 @@
 package org.example.backend.Service;
 
-import org.example.backend.Dto.ChangePasswordRequest;
 import org.example.backend.Dto.LoginDTO;
 import org.example.backend.Dto.UserDTO;
 import org.example.backend.Entity.User;
@@ -19,5 +18,4 @@ public interface UserService {
 
     String findUserId(String username, String phone);  // 아이디 찾기
 
-    boolean changePassword(ChangePasswordRequest userDTO);  // 비밀번호 변경
 }

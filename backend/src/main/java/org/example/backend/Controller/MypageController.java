@@ -19,7 +19,7 @@ public class MypageController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<MypageDTO> getMypageInfo(@RequestParam String userID) {
+    public ResponseEntity<MypageDTO> getMypageInfo(@RequestAttribute("authenticatedUserID") String userID) {
         return ResponseEntity.ok(mypageService.getMypageByUserID(userID));
     }
     /**

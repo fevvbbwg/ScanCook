@@ -7,6 +7,7 @@ import org.example.backend.Repository.RecipeHistoryRepository;
 import org.example.backend.Repository.UserRepository;
 import org.example.backend.Service.MypageService;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -39,7 +40,7 @@ public class MypageServiceImpl implements MypageService {
 
     @Override
     public List<RecipeHistoryDTO> getRecipeHistoryByUserID(String userID) {
-        return historyRepository.findByUser_UserID(userID)
+        return historyRepository.findByUser_UserIDOrderByCreatedAtDesc(userID, PageRequest.of(0, 30))
                 .stream()
                 .map(RecipeHistoryDTO::new) // DTO에서 null-safe 처리
                 .collect(Collectors.toList());

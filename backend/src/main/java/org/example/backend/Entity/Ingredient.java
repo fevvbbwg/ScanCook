@@ -20,6 +20,14 @@ public class Ingredient {
     private String category;
     private String image;
     private String expirationDate;
+    @Column(length = 500)
+    private String note;
+
+    private Integer quantity = 1;
+    private String unit = "개";
+
+    @Column(length = 20)
+    private String storageLocation = "FRIDGE";
 
     @Column(nullable = false)
     private String userID;

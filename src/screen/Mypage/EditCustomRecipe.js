@@ -7,14 +7,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
 } from "react-native";
 import { launchImageLibrary } from "react-native-image-picker";
-import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { API_BASE_URL } from '../../config';
+import { authenticatedFetch } from '../../authenticatedFetch';
+import ImageWithFallback from '../../components/ImageWithFallback';
+import { getRecipeImageMimeType, MAX_RECIPE_IMAGE_BASE64_LENGTH } from '../../utils/recipeImage';
 
 const EditCustomRecipeScreen = ({ route, navigation }) => {
   const { recipe } = route.params;
@@ -36,7 +38,8 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
         : "";
 
   const [imageBase64, setImageBase64] = useState(initialImage);
-  const [originalImageBase64, setOriginalImageBase64] = useState(initialImage);
+  const [originalImageBase64] = useState(initialImage);
+  const [imageMimeType, setImageMimeType] = useState(recipe.imageMimeType || 'image/jpeg');
 
   // ⭐ 식재료
   const [fridgeIngredients, setFridgeIngredients] = useState([]);
@@ -53,10 +56,9 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
       if (!userID) return;
 
       try {
-        const res = await axios.get("", {
-          params: { userID }
-        });
-        setFridgeIngredients(res.data);
+        const res = await authenticatedFetch(API_BASE_URL + '/api/ingredient/list');
+        if (!res.ok) throw new Error('재료 목록을 불러오지 못했습니다.');
+        setFridgeIngredients(await res.json());
       } catch {
         Alert.alert("오류", "냉장고 재료를 불러오지 못했습니다.");
       }
@@ -81,11 +83,17 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
   // ---------------------------------------------------
   const pickImage = () => {
     launchImageLibrary(
-      { mediaType: "photo", includeBase64: true },
+      { mediaType: "photo", includeBase64: true, maxWidth: 1200, maxHeight: 1200, quality: 0.75 },
       (res) => {
         if (res.didCancel) return;
-        const base64 = res.assets?.[0]?.base64;
-        if (base64) setImageBase64(base64);
+        const asset = res.assets?.[0];
+        if (asset?.base64) {
+          const mimeType = getRecipeImageMimeType(asset.type);
+          if (!mimeType) return Alert.alert('지원하지 않는 사진 형식이에요', 'JPEG, PNG, WebP, HEIC 사진을 선택해 주세요.');
+          if (asset.base64.length > MAX_RECIPE_IMAGE_BASE64_LENGTH) return Alert.alert('사진이 너무 커요', '더 작은 사진을 선택해 주세요.');
+          setImageBase64(asset.base64);
+          setImageMimeType(mimeType);
+        }
       }
     );
   };
@@ -100,9 +108,10 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
     }
 
     try {
-      await axios.put(
-        ``,
-        {
+      const response = await authenticatedFetch(API_BASE_URL + '/api/user-recipes/' + recipe.id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           title,
           description,
           steps,
@@ -114,13 +123,15 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
             imageBase64 !== originalImageBase64
               ? imageBase64
               : originalImageBase64,
-        }
-      );
+          imageMimeType,
+        }),
+      });
+      if (!response.ok) throw new Error('레시피를 수정하지 못했습니다.');
 
       Alert.alert("성공", "레시피가 수정되었습니다!");
 
       // ⭐ 수정 후 메인 화면으로 이동
-      navigation.navigate("MainScreen");
+      navigation.replace('RecipeDetail', { id: recipe.id, type: 'custom' });
 
     } catch (err) {
       Alert.alert("오류", "레시피 수정 실패");
@@ -131,12 +142,12 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
   // 화면 렌더링
   // ---------------------------------------------------
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+    <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1 }}
+        style={styles.keyboard}
       >
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 80 }}>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
           <Text style={styles.header}>레시피 수정하기</Text>
 
           {/* 제목 */}
@@ -155,14 +166,11 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
           {/* 이미지 */}
           <Text style={styles.label}>🖼 기존 이미지</Text>
           {imageBase64 ? (
-            <Image
-              source={{ uri: "data:image/jpeg;base64," + imageBase64 }}
-              style={styles.image}
-            />
+            <ImageWithFallback uri={`data:${imageMimeType};base64,${imageBase64}`} style={styles.image} />
           ) : recipe.imageUrl ? (
-            <Image source={{ uri: recipe.imageUrl }} style={styles.image} />
+            <ImageWithFallback uri={recipe.imageUrl} style={styles.image} />
           ) : (
-            <Text style={{ color: "#888" }}>이미지가 없습니다.</Text>
+            <Text style={styles.imageEmpty}>이미지가 없습니다.</Text>
           )}
 
           <TouchableOpacity style={styles.imgBtn} onPress={pickImage}>
@@ -225,6 +233,10 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
 export default EditCustomRecipeScreen;
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  keyboard: { flex: 1 },
+  scrollContent: { padding: 20, paddingBottom: 80 },
+  imageEmpty: { color: '#888888' },
   header: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
   label: { marginTop: 14, fontWeight: "bold", fontSize: 15 },
   input: {

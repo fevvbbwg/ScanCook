@@ -8,6 +8,7 @@ import lombok.Setter;
 public class ChangePasswordRequest {
     private String userId;
     private String newPassword;
+    private String currentPassword;
 
     // getter, setter 자동 생성
 }

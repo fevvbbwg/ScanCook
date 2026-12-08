@@ -25,6 +25,12 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "auth_version")
+    private Integer authVersion = 0;
+
+    @Column(name = "recovery_code_hash", length = 255)
+    private String recoveryCodeHash;
+
     @Column(nullable = true)  // 생일은 선택적일 수 있습니다.
     private String birthdate;  // 날짜 타입으로 변경
 

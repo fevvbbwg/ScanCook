@@ -1,44 +1,29 @@
 package org.example.backend.impl;
 
-import org.example.backend.Entity.RecipeSearch;
-import org.example.backend.Repository.RecipeSearchRepository;
+import org.example.backend.Entity.RecipeDetail;
+import org.example.backend.Repository.RecipeDetailRepository;
 import org.example.backend.Service.RecipeSearchService;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class RecipeSearchServiceImpl implements RecipeSearchService {
 
-    private final RecipeSearchRepository repository;
+    private final RecipeDetailRepository recipeDetailRepository;
 
-    public RecipeSearchServiceImpl(RecipeSearchRepository repository) {
-        this.repository = repository;
+    public RecipeSearchServiceImpl(RecipeDetailRepository recipeDetailRepository) {
+        this.recipeDetailRepository = recipeDetailRepository;
     }
 
     @Override
-    public List<RecipeSearch> getAllRecipes() {
-        return repository.findAll();
-    }
-
-    @Override
-    public Optional<RecipeSearch> getRecipeById(String rcpSno) {
-        return repository.findById(rcpSno);
-    }
-
-    @Override
-    public List<RecipeSearch> searchRecipes(String keyword) {
-        return repository.findByRcpTtlContainingIgnoreCaseOrCkgNmContainingIgnoreCase(keyword, keyword);
-    }
-
-    @Override
-    public List<RecipeSearch> getTodayRecipes() {
-        return repository.findTop5ByOrderByFirstRegDtDesc(); // 최신순 5개
-    }
-
-    @Override
-    public List<RecipeSearch> getPopularRecipes() {
-        return repository.findTop5ByOrderByRcmmCntDesc(); // 추천 많은 순 5개
+    public List<RecipeDetail> searchRecipes(String keyword) {
+        if (keyword == null || keyword.isBlank()) return List.of();
+        String query = keyword.trim();
+        if (query.length() > 80) throw new IllegalArgumentException("검색어는 80자 이하로 입력해 주세요.");
+        return recipeDetailRepository.findByRcpTtlContainingIgnoreCaseOrCkgNmContainingIgnoreCase(
+                query, query, PageRequest.of(0, 50, Sort.by(Sort.Direction.ASC, "rcpTtl"))).getContent();
     }
 }

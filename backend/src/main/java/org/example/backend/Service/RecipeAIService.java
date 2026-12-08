@@ -6,4 +6,5 @@ import java.util.Map;
 
 public interface RecipeAIService {
     Map<String, List<RecipeDetail>> getCategorizedRecipesByAI();
+    List<RecipeDetail> recommendByIngredients(List<String> ingredients);
 }

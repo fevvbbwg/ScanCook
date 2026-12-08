@@ -1,31 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, Image, ScrollView, StyleSheet,
+  View, Text, ScrollView, StyleSheet,
   TouchableOpacity, Alert, Linking, FlatList
 } from 'react-native';
-import YoutubePlayer from 'react-native-youtube-iframe';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
+import { API_BASE_URL } from '../../config';
+import { authenticatedFetch } from '../../authenticatedFetch';
+import { getRecipeAvailability } from '../../utils/recipeIngredients';
+import ImageWithFallback from '../../components/ImageWithFallback';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
 
 const RecipeDetailScreen = ({ route, navigation }) => {
-  const { id, type } = route.params;
+  const { id, type, shoppingPlanId, groupId, plannedServings } = route.params;
   const isUserRecipe = type === 'custom';
 
   const [recipe, setRecipe] = useState(null);
-  const [videoId, setVideoId] = useState(null);
   const [recommendedRecipes, setRecommendedRecipes] = useState([]);
-  const API_KEY = "";
+  const [fridgeIngredients, setFridgeIngredients] = useState(null);
+  const [customRecipe, setCustomRecipe] = useState(null);
+  const [adaptation, setAdaptation] = useState(null);
 
   // 🔥 히스토리 저장 함수
-  const saveRecipeHistory = async (userID, title, recipeId, imageUrl) => {
+  const saveRecipeHistory = async (userID, recipeId) => {
     if (!userID) return;   // 제목 체크 제거 🔥
 
     try {
-      await axios.post("", {
+      const params = new URLSearchParams({
         userID,
-        title: title || "제목 없음",   // 🔥 안전하게 제목 채워넣기
-        recipeId: recipeId?.toString(),
-        imageUrl: imageUrl || null,
+        recipeId: recipeId?.toString() || "",
+      });
+      await authenticatedFetch(`${API_BASE_URL}/api/recipe-history/save?${params.toString()}`, {
+        method: 'POST', timeoutMs: 5000,
       });
     } catch (e) {
       console.log("히스토리 저장 실패:", e?.message);
@@ -37,10 +42,11 @@ const RecipeDetailScreen = ({ route, navigation }) => {
     const fetchRecipe = async () => {
       try {
         let url = isUserRecipe
-          ? ``
-          : ``;
+          ? API_BASE_URL + '/api/user-recipes/' + encodeURIComponent(id)
+          : `${API_BASE_URL}/api/recipes/${encodeURIComponent(id)}`;
 
-        const res = await fetch(url);
+        const res = isUserRecipe ? await authenticatedFetch(url) : await fetchWithTimeout(url);
+        if (!res.ok) throw new Error(`레시피를 불러오지 못했습니다. (${res.status})`);
         const data = await res.json();
 
         // ---------------------------------------------------
@@ -57,8 +63,9 @@ const RecipeDetailScreen = ({ route, navigation }) => {
         let img = data.rcpImgUrl || data.imgUrl || null;
 
         if (isUserRecipe) {
+          setCustomRecipe(data);
           img = data.imageBase64
-            ? `data:image/jpeg;base64,${data.imageBase64}`
+            ? `data:${data.imageMimeType || 'image/jpeg'};base64,${data.imageBase64}`
             : data.imageUrl;
         }
 
@@ -81,17 +88,8 @@ const RecipeDetailScreen = ({ route, navigation }) => {
           });
         } else {
           setRecipe(data);
+          setRecommendedRecipes(Array.isArray(data.related) ? data.related : []);
         }
-
-        // ---------------------------------------------------
-        // 🔥 유튜브 영상 검색
-        // ---------------------------------------------------
-        const query = encodeURIComponent(title + " 레시피");
-        const ytRes = await fetch(
-          ``
-        );
-        const ytData = await ytRes.json();
-        if (ytData.items?.length) setVideoId(ytData.items[0].id.videoId);
 
         // ---------------------------------------------------
         // 🔥 히스토리 저장
@@ -100,7 +98,22 @@ const RecipeDetailScreen = ({ route, navigation }) => {
         const rid = isUserRecipe ? data.id : data.rcpSno;
 
         if (userID) {
-          await saveRecipeHistory(userID, title, rid, img);
+          if (!isUserRecipe) {
+            try {
+              const eligible = await authenticatedFetch(`${API_BASE_URL}/api/recipe-adaptations/eligibility/${encodeURIComponent(rid)}`);
+              if (eligible.ok) setAdaptation(await eligible.json());
+            } catch { setAdaptation(null); }
+          }
+          if (!isUserRecipe) saveRecipeHistory(userID, rid);
+          try {
+            const fridgeResponse = await authenticatedFetch(`${API_BASE_URL}/api/ingredient/list?userID=${encodeURIComponent(userID)}`);
+            if (fridgeResponse.ok) {
+              const fridgeRows = await fridgeResponse.json();
+              setFridgeIngredients(Array.isArray(fridgeRows) ? fridgeRows : []);
+            }
+          } catch (fridgeError) {
+            console.log('냉장고 재료를 불러오지 못했습니다:', fridgeError?.message);
+          }
         }
 
       } catch (error) {
@@ -111,33 +124,45 @@ const RecipeDetailScreen = ({ route, navigation }) => {
 
     fetchRecipe();
 
-    const fetchRecommended = async () => {
-      try {
-        const res = await fetch("");
-        if (res.ok) setRecommendedRecipes(await res.json());
-      } catch {}
-    };
-    fetchRecommended();
   }, [id, isUserRecipe]);
 
 
   if (!recipe)
     return (
-      <Text style={{ padding: 20, textAlign: "center", marginTop: 50 }}>
+      <Text style={styles.loadingText}>
         로딩 중...
       </Text>
     );
+
+  const availability = fridgeIngredients && getRecipeAvailability(recipe, fridgeIngredients);
+
+  const addMissingToShoppingList = () => navigation.navigate('ShoppingPlanPreviewScreen', {
+    type: isUserRecipe ? 'custom' : 'public', id: recipe.rcpSno || id,
+  });
+
+  const deleteCustomRecipe = () => Alert.alert('레시피를 삭제할까요?', '삭제한 레시피는 되돌릴 수 없어요.', [
+    { text: '취소', style: 'cancel' },
+    { text: '삭제', style: 'destructive', onPress: async () => {
+      try {
+        const response = await authenticatedFetch(API_BASE_URL + '/api/user-recipes/' + id, { method: 'DELETE' });
+        if (!response.ok) throw new Error('삭제하지 못했어요.');
+        navigation.replace('MyCookbookScreen');
+      } catch (error) {
+        Alert.alert('삭제하지 못했어요', error.message || '다시 시도해 주세요.');
+      }
+    } },
+  ]);
 
   const renderRecommendedItem = ({ item }) => (
     <TouchableOpacity
       style={styles.recommendedItem}
       onPress={() =>
-        navigation.push("RecipeDetail", { id: item.rcpSno, type: "standard" })
+        navigation.push("RecipeDetail", { id: item.rcpSno || item.id, type: "standard" })
       }
     >
-      <Image source={{ uri: item.rcpImgUrl }} style={styles.recommendedImage} />
+      <ImageWithFallback uri={item.rcpImgUrl || item.image} style={styles.recommendedImage} />
       <Text style={styles.recommendedTitle} numberOfLines={2}>
-        {item.rcpTtl}
+        {item.rcpTtl || item.title}
       </Text>
     </TouchableOpacity>
   );
@@ -145,30 +170,16 @@ const RecipeDetailScreen = ({ route, navigation }) => {
   return (
     <ScrollView style={styles.container}>
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-        <Text style={{ fontSize: 16 }}>← 뒤로</Text>
+        <Text style={styles.backLabel}>← 뒤로</Text>
       </TouchableOpacity>
 
-      {recipe.rcpImgUrl ? (
-        <Image source={{ uri: recipe.rcpImgUrl }} style={styles.mainImage} />
-      ) : (
-        <View style={[styles.mainImage, { backgroundColor: "#eee", justifyContent: "center", alignItems: "center" }]}>
-          <Text style={{ color: "#888" }}>이미지 없음</Text>
-        </View>
-      )}
+      <ImageWithFallback uri={recipe.rcpImgUrl} style={styles.mainImage} />
 
       <Text style={styles.title}>{recipe.rcpTtl}</Text>
-
-      <View style={styles.statsContainer}>
-        <View style={styles.statBox}>
-          <Text style={styles.statText}>💬 {recipe.commentCount || 0}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statText}>📌 {recipe.scrapCount || 0}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statText}>❤️ {recipe.likeCount || 0}</Text>
-        </View>
-      </View>
+      {isUserRecipe && customRecipe && <View style={styles.customActions}>
+        <TouchableOpacity style={styles.customAction} onPress={() => navigation.navigate('EditCustomRecipe', { recipe: customRecipe })}><Text style={styles.customActionText}>수정</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.customAction} onPress={deleteCustomRecipe}><Text style={styles.customActionText}>삭제</Text></TouchableOpacity>
+      </View>}
 
       <View style={styles.infoCard}>
         <Text style={styles.infoText}>👤 등록자: {recipe.rgtrNm || "익명"}</Text>
@@ -186,21 +197,51 @@ const RecipeDetailScreen = ({ route, navigation }) => {
       <Text style={styles.sectionTitle}>🧂 사용 재료</Text>
       <Text style={styles.paragraph}>{recipe.ckgMtrlCn || "내용 없음"}</Text>
 
-      {isUserRecipe && recipe.steps && (
+      {!!recipe.ckgMtrlCn && (
+        <View style={styles.availabilityCard}>
+          <Text style={styles.availabilityTitle}>내 보관 재료와 이름 비교</Text>
+          {availability ? <>
+            <Text style={styles.ownedText}>필요량을 보유한 재료 · {availability.owned.length}개</Text>
+            <Text style={styles.availabilityCopy}>{availability.owned.length ? availability.owned.join(', ') : '필요량을 확인해 주세요.'}</Text>
+            <Text style={styles.missingText}>부족한 재료 · {availability.missing.length}개</Text>
+            <Text style={styles.availabilityCopy}>{availability.missing.length ? availability.missing.join(', ') : '확인된 부족 재료가 없어요.'}</Text>
+            {availability.uncertain.length > 0 && <Text style={styles.availabilityCopy}>수량 확인 필요: {availability.uncertain.join(', ')}</Text>}
+          </> : <Text style={styles.availabilityCopy}>보관 재료를 불러오지 못했어요. 다음 화면에서 다시 확인할 수 있어요.</Text>}
+          <TouchableOpacity style={styles.shoppingButton} onPress={addMissingToShoppingList}>
+            <Text style={styles.shoppingButtonText}>필요한 양 확인하고 장보기 계획 만들기</Text>
+          </TouchableOpacity>
+          {!isUserRecipe && adaptation?.supported && <>
+            {adaptation.available ? <TouchableOpacity style={styles.adaptButton} onPress={() => navigation.navigate('RecipeAdaptationScreen', { recipeId: recipe.rcpSno || id })}>
+              <Text style={styles.adaptButtonTitle}>내 냉장고로 바꿔 만들기</Text>
+              <Text style={styles.adaptButtonSubtitle}>정해 둔 기준량으로 재료와 조리 순서를 비교해 볼게요</Text>
+            </TouchableOpacity> : <Text style={styles.adaptUnavailable}>{adaptation.reason}</Text>}
+          </>}
+        </View>
+      )}
+
+      {recipe.steps && (
         <>
           <Text style={styles.sectionTitle}>🍳 조리 순서</Text>
           <Text style={styles.paragraph}>{recipe.steps}</Text>
         </>
       )}
 
-      <Text style={styles.sectionTitle}>🎥 관련 영상</Text>
-      {videoId ? (
-        <YoutubePlayer height={200} play={false} videoId={videoId} />
-      ) : (
-        <Text style={{ padding: 10, fontStyle: "italic", color: "#888" }}>
-          관련 영상을 찾을 수 없습니다.
-        </Text>
-      )}
+      <TouchableOpacity
+        style={styles.cookedButton}
+        onPress={() => navigation.navigate('CookCompleteScreen', {
+          recipeTitle: recipe.rcpTtl,
+          recipeIngredients: recipe.ckgMtrlCn,
+          recipeId: recipe.rcpSno || id,
+          recipeType: isUserRecipe ? 'custom' : 'public',
+          shoppingPlanId,
+          groupId,
+          plannedServings,
+          baseServings: Number(String(recipe.ckgInbunNm || '').match(/\d+/)?.[0]) || 1,
+        })}
+      >
+        <Text style={styles.cookedButtonTitle}>이 요리 만들었어요</Text>
+        <Text style={styles.cookedButtonSubtitle}>사용한 재료를 냉장고에서 정리하기</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.youtubeButton}
@@ -210,7 +251,7 @@ const RecipeDetailScreen = ({ route, navigation }) => {
           )
         }
       >
-        <Text style={{ color: "white" }}>🔍 유튜브에서 더보기</Text>
+        <Text style={styles.youtubeButtonText}>🔍 유튜브에서 더보기</Text>
       </TouchableOpacity>
 
       {recommendedRecipes.length > 0 && (
@@ -220,13 +261,13 @@ const RecipeDetailScreen = ({ route, navigation }) => {
             data={recommendedRecipes}
             horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => item.rcpSno.toString()}
+            keyExtractor={(item, index) => String(item.rcpSno || item.id || index)}
             renderItem={renderRecommendedItem}
           />
         </View>
       )}
 
-      <View style={{ height: 30 }} />
+      <View style={styles.bottomSpacer} />
     </ScrollView>
   );
 };
@@ -234,12 +275,25 @@ const RecipeDetailScreen = ({ route, navigation }) => {
 export default RecipeDetailScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
+  loadingText: { padding: 20, textAlign: 'center', marginTop: 50 },
+  backLabel: { fontSize: 16 },
+  youtubeButtonText: { color: '#FFFFFF' },
+  bottomSpacer: { height: 30 },
+  shoppingButton: { marginTop: 14, backgroundColor: '#315B43', borderRadius: 12, alignItems: 'center', paddingVertical: 13 },
+  shoppingButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  adaptButton: { marginTop: 10, padding: 14, backgroundColor: '#E8EFE4', borderRadius: 12, alignItems: 'center' },
+  adaptButtonTitle: { color: '#315B43', fontSize: 14, fontWeight: '800' },
+  adaptButtonSubtitle: { color: '#536253', fontSize: 11, marginTop: 3 },
+  adaptUnavailable: { color: '#7C857F', fontSize: 11, lineHeight: 17, marginTop: 10 },
+  customActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginBottom: 12 },
+  customAction: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 10, backgroundColor: '#E8EFE4' },
+  customActionText: { color: '#315B43', fontSize: 12, fontWeight: '700' },
+  container: { flex: 1, backgroundColor: '#F7F7F2', paddingHorizontal: 20 },
   backButton: { marginVertical: 10 },
   mainImage: {
     width: "100%",
     height: 230,
-    borderRadius: 10,
+    borderRadius: 17,
     resizeMode: "cover",
   },
   title: {
@@ -247,30 +301,15 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginVertical: 10,
     textAlign: "center",
-    color: "#333",
+    color: '#202923',
   },
-  statsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  statBox: {
-    backgroundColor: "#f4f4f4",
-    borderRadius: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    marginHorizontal: 6,
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  statText: { fontSize: 14, color: "#333" },
   infoCard: {
-    backgroundColor: "#f8f8f8",
-    padding: 12,
-    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    padding: 15,
+    borderRadius: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: '#E7E9E2',
   },
   infoText: { fontSize: 14, color: "#444", marginVertical: 2 },
   sectionTitle: {
@@ -280,7 +319,15 @@ const styles = StyleSheet.create({
     marginTop: 15,
     color: "#222",
   },
-  paragraph: { marginBottom: 12, fontSize: 14, color: "#333", lineHeight: 22 },
+  paragraph: { marginBottom: 12, fontSize: 14, color: '#536253', lineHeight: 22 },
+  availabilityCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E9E2', borderRadius: 16, padding: 16, marginTop: 4 },
+  availabilityTitle: { color: '#202923', fontSize: 15, fontWeight: '800', marginBottom: 12 },
+  ownedText: { color: '#315B43', fontSize: 12, fontWeight: '800' },
+  missingText: { color: '#A6633D', fontSize: 12, fontWeight: '800', marginTop: 14 },
+  availabilityCopy: { color: '#536253', fontSize: 12, lineHeight: 19, marginTop: 4 },
+  cookedButton: { marginTop: 12, padding: 17, borderRadius: 15, backgroundColor: '#315B43' },
+  cookedButtonTitle: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  cookedButtonSubtitle: { color: '#D7E6D9', fontSize: 12, marginTop: 4 },
   youtubeButton: {
     marginTop: 12,
     padding: 12,

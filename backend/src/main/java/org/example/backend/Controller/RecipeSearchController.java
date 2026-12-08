@@ -1,9 +1,10 @@
 package org.example.backend.Controller;
 
 import lombok.RequiredArgsConstructor;
-import org.example.backend.Entity.RecipeSearch;
+import org.example.backend.Entity.RecipeDetail;
 import org.example.backend.Service.RecipeSearchService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -16,7 +17,12 @@ public class RecipeSearchController {
 
     // 검색 기능
     @GetMapping("/search")
-    public List<RecipeSearch> searchRecipes(@RequestParam String keyword) {
-        return recipeSearchService.searchRecipes(keyword);
+    public ResponseEntity<?> searchRecipes(@RequestParam String keyword) {
+        try {
+            List<RecipeDetail> results = recipeSearchService.searchRecipes(keyword);
+            return ResponseEntity.ok(results);
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", exception.getMessage()));
+        }
     }
 }

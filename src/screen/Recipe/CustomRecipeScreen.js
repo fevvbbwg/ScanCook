@@ -10,12 +10,14 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
-  Image,
   PermissionsAndroid,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { launchCamera, launchImageLibrary } from "react-native-image-picker";
-import axios from "axios";
+import { API_BASE_URL } from '../../config';
+import { authenticatedFetch } from '../../authenticatedFetch';
+import ImageWithFallback from '../../components/ImageWithFallback';
+import { getRecipeImageMimeType, MAX_RECIPE_IMAGE_BASE64_LENGTH } from '../../utils/recipeImage';
 
 const CustomRecipeScreen = ({ navigation }) => {
   const [title, setTitle] = useState("");
@@ -25,9 +27,12 @@ const CustomRecipeScreen = ({ navigation }) => {
   const [servings, setServings] = useState("");
   const [cookingTime, setCookingTime] = useState("");
   const [imageBase64, setImageBase64] = useState("");
+  const [imageMimeType, setImageMimeType] = useState("image/jpeg");
 
   const [fridgeIngredients, setFridgeIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [extraIngredients, setExtraIngredients] = useState('');
+  const [saving, setSaving] = useState(false);
 
   // -------------------------------------------------------
   // 📌 권한 요청 함수
@@ -75,11 +80,9 @@ const CustomRecipeScreen = ({ navigation }) => {
       if (!userID) return;
 
       try {
-        const res = await axios.get(
-          "",
-          { params: { userID } }
-        );
-        setFridgeIngredients(res.data);
+        const res = await authenticatedFetch(API_BASE_URL + '/api/ingredient/list');
+        if (!res.ok) throw new Error('재료 목록을 불러오지 못했습니다.');
+        setFridgeIngredients(await res.json());
       } catch {
         Alert.alert("오류", "냉장고 재료 불러오기 실패");
       }
@@ -105,11 +108,17 @@ const CustomRecipeScreen = ({ navigation }) => {
     if (!ok) return;
 
     launchCamera(
-      { mediaType: "photo", includeBase64: true },
+      { mediaType: "photo", includeBase64: true, maxWidth: 1200, maxHeight: 1200, quality: 0.75 },
       (res) => {
         if (res.didCancel || res.errorMessage) return;
-        const base64 = res.assets?.[0]?.base64;
-        if (base64) setImageBase64(base64);
+        const asset = res.assets?.[0];
+        if (asset?.base64) {
+          const mimeType = getRecipeImageMimeType(asset.type);
+          if (!mimeType) return Alert.alert('지원하지 않는 사진 형식이에요', 'JPEG, PNG, WebP, HEIC 사진을 선택해 주세요.');
+          if (asset.base64.length > MAX_RECIPE_IMAGE_BASE64_LENGTH) return Alert.alert('사진이 너무 커요', '더 작은 사진을 선택해 주세요.');
+          setImageBase64(asset.base64);
+          setImageMimeType(mimeType);
+        }
       }
     );
   };
@@ -122,44 +131,46 @@ const CustomRecipeScreen = ({ navigation }) => {
     if (!ok) return;
 
     launchImageLibrary(
-      { mediaType: "photo", includeBase64: true },
+      { mediaType: "photo", includeBase64: true, maxWidth: 1200, maxHeight: 1200, quality: 0.75 },
       (res) => {
         if (res.didCancel || res.errorMessage) return;
-        const base64 = res.assets?.[0]?.base64;
-        if (base64) setImageBase64(base64);
+        const asset = res.assets?.[0];
+        if (asset?.base64) {
+          const mimeType = getRecipeImageMimeType(asset.type);
+          if (!mimeType) return Alert.alert('지원하지 않는 사진 형식이에요', 'JPEG, PNG, WebP, HEIC 사진을 선택해 주세요.');
+          if (asset.base64.length > MAX_RECIPE_IMAGE_BASE64_LENGTH) return Alert.alert('사진이 너무 커요', '더 작은 사진을 선택해 주세요.');
+          setImageBase64(asset.base64);
+          setImageMimeType(mimeType);
+        }
       }
     );
   };
 
 // 🔥 레시피 저장
   const saveRecipe = async () => {
-    if (!title || selectedIngredients.length === 0 || !steps) {
+    const ingredients = [...selectedIngredients, ...extraIngredients.split(',').map(value => value.trim()).filter(Boolean)];
+    if (!title.trim() || ingredients.length === 0 || !steps.trim()) {
       Alert.alert("오류", "제목, 재료, 조리순서는 필수 입력입니다.");
       return;
     }
 
+    setSaving(true);
     try {
-      const userID = await AsyncStorage.getItem("userID");
-
-      await axios.post("", {
-        userId: userID,
-        title,
-        description,
-        ingredients: selectedIngredients.join(", "),
-        steps,
-        category,
-        servings,
-        cookingTime,
-        imageBase64,
+      const response = await authenticatedFetch(API_BASE_URL + '/api/user-recipes/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title.trim(), description, ingredients: [...new Set(ingredients)].join(', '), steps: steps.trim(), category, servings, cookingTime, imageBase64, imageMimeType }),
       });
-
-      Alert.alert("성공", "레시피가 저장되었습니다!");
-
-      // 🔥 스택 중복 없이 정확하게 RecipeScreen으로 돌아감
-      navigation.popToTop();
+      if (!response.ok) throw new Error('레시피를 저장하지 못했습니다.');
+      const saved = await response.json();
+      Alert.alert('저장했어요', '내 레시피에서 다시 볼 수 있어요.', [
+        { text: '레시피 보기', onPress: () => navigation.replace('RecipeDetail', { id: saved.id, type: 'custom' }) },
+      ]);
 
     } catch (error) {
       Alert.alert("오류", "레시피 저장 실패");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -170,14 +181,14 @@ const CustomRecipeScreen = ({ navigation }) => {
   // UI
   // -------------------------------------------------------
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+    <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.keyboard}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           style={styles.container}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.header}>나만의 레시피 만들기</Text>
@@ -196,18 +207,10 @@ const CustomRecipeScreen = ({ navigation }) => {
           <Text style={styles.label}>🖼 이미지 선택</Text>
 
           {imageBase64 ? (
-            <Image
-              source={{ uri: "data:image/jpeg;base64," + imageBase64 }}
-              style={{
-                width: "100%",
-                height: 200,
-                borderRadius: 10,
-                marginBottom: 10,
-              }}
-            />
+            <ImageWithFallback uri={`data:${imageMimeType};base64,${imageBase64}`} style={styles.imagePreview} />
           ) : null}
 
-          <View style={{ flexDirection: "row", marginBottom: 16 }}>
+          <View style={styles.imageButtonRow}>
             <TouchableOpacity style={styles.imgButton} onPress={openCamera}>
               <Text style={styles.imgButtonText}>📷 카메라</Text>
             </TouchableOpacity>
@@ -232,6 +235,8 @@ const CustomRecipeScreen = ({ navigation }) => {
               </TouchableOpacity>
             ))}
           </View>
+          <Text style={styles.label}>직접 추가할 재료</Text>
+          <TextInput style={styles.input} value={extraIngredients} onChangeText={setExtraIngredients} placeholder="예: 소금, 올리브유" />
 
           <Text style={styles.label}>🍳 조리 순서</Text>
           <TextInput
@@ -256,8 +261,8 @@ const CustomRecipeScreen = ({ navigation }) => {
         </ScrollView>
 
         <View style={styles.bottomArea}>
-          <TouchableOpacity style={styles.saveButton} onPress={saveRecipe}>
-            <Text style={styles.saveText}>저장하기</Text>
+          <TouchableOpacity style={styles.saveButton} onPress={saveRecipe} disabled={saving}>
+            <Text style={styles.saveText}>{saving ? '저장하는 중...' : '저장하기'}</Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -268,6 +273,11 @@ const CustomRecipeScreen = ({ navigation }) => {
 export default CustomRecipeScreen;
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  keyboard: { flex: 1 },
+  scrollContent: { paddingBottom: 40 },
+  imagePreview: { width: '100%', height: 200, borderRadius: 10, marginBottom: 10 },
+  imageButtonRow: { flexDirection: 'row', marginBottom: 16 },
   container: { flex: 1, padding: 20 },
   header: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
   label: { marginTop: 14, fontWeight: "bold", fontSize: 15 },

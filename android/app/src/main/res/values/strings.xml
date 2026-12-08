@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">FrontEnd</string>
+    <string name="app_name">ScanCook</string>
+    <string name="kakao_app_key">4a83cf3f858383a312283e56922d2a01</string>
 </resources>

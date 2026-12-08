@@ -1,145 +1,121 @@
-import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { API_BASE_URL } from '../../config';
+import { authenticatedFetch } from '../../authenticatedFetch';
+
+const parseDate = value => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  return date.getFullYear() === Number(match[1])
+    && date.getMonth() === Number(match[2]) - 1
+    && date.getDate() === Number(match[3]) ? date : null;
+};
 
 export default function UpdateUserScreen({ navigation }) {
-  const [userID, setUserID] = useState("");
-  const [form, setForm] = useState({
-    username: "",
-    email: "",
-    phone: "",
-    birthdate: "",
-  });
+  const [form, setForm] = useState({ username: '', email: '', phone: '', birthdate: '' });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-  // 🔎 유저 정보 불러오기
   useEffect(() => {
-    const loadUser = async () => {
-      const storedID = await AsyncStorage.getItem("userID");
-      if (!storedID) {
-        Alert.alert("오류", "로그인 정보가 없습니다.");
-        return;
-      }
-      setUserID(storedID);
-
+    const load = async () => {
       try {
-        const res = await axios.get("", {
-          params: { userID: storedID },
-        });
-
+        const response = await authenticatedFetch(API_BASE_URL + '/api/mypage/me');
+        if (!response.ok) throw new Error('계정 정보를 불러오지 못했어요.');
+        const data = await response.json();
         setForm({
-          username: res.data.username || "",
-          email: res.data.email || "",
-          phone: res.data.phone || "",
-          birthdate: res.data.birthdate || "",
+          username: data.username || '',
+          email: data.email || '',
+          phone: data.phone || '',
+          birthdate: data.birthdate || '',
         });
-      } catch (e) {
-        console.log("유저 정보 불러오기 실패", e);
+      } catch (error) {
+        Alert.alert('정보를 불러오지 못했어요', error.message || '다시 시도해 주세요.');
+      } finally {
+        setLoading(false);
       }
     };
-
-    loadUser();
+    load();
   }, []);
 
-  const handleChange = (key, value) => {
-    setForm({ ...form, [key]: value });
+  const setField = (key, value) => setForm(current => ({ ...current, [key]: value }));
+
+  const selectedDate = parseDate(form.birthdate) || new Date();
+
+  const handleDateChange = (event, date) => {
+    setShowDatePicker(false);
+    if (!date) return;
+    const formatted = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    setField('birthdate', formatted);
   };
 
-  // 🔥 정보 수정 요청
-  const updateUser = async () => {
+  const save = async () => {
+    if (!form.username.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) {
+      Alert.alert('입력 정보를 확인해 주세요', '이름과 이메일을 정확히 입력해 주세요.');
+      return;
+    }
+    setSaving(true);
     try {
-      const res = await axios.put("", {
-        userID,
-        ...form,
+      const response = await authenticatedFetch(API_BASE_URL + '/api/users/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: form.username.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          birthdate: form.birthdate.trim(),
+        }),
       });
-
-      if (res.data.success) {
-        Alert.alert("완료", "정보가 수정되었습니다.", [
-          { text: "확인", onPress: () => navigation.goBack() },
-        ]);
-      } else {
-        Alert.alert("오류", "정보 수정 실패");
-      }
-    } catch (e) {
-      console.log("정보 수정 실패:", e);
-      Alert.alert("오류", "서버 오류가 발생했습니다.");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || '정보를 저장하지 못했어요.');
+      Alert.alert('저장했어요', '계정 정보가 변경됐어요.', [{ text: '확인', onPress: () => navigation.goBack() }]);
+    } catch (error) {
+      Alert.alert('정보를 저장하지 못했어요', error.message || '다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
     }
   };
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>정보 수정</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="이름"
-        value={form.username}
-        onChangeText={(v) => handleChange("username", v)}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="이메일"
-        value={form.email}
-        onChangeText={(v) => handleChange("email", v)}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="전화번호"
-        value={form.phone}
-        onChangeText={(v) => handleChange("phone", v)}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="생년월일 (YYYY-MM-DD)"
-        value={form.birthdate}
-        onChangeText={(v) => handleChange("birthdate", v)}
-      />
-
-      <TouchableOpacity style={styles.button} onPress={updateUser}>
-        <Text style={styles.buttonText}>수정하기</Text>
+  return <ScrollView contentContainerStyle={styles.screen}>
+    <Text style={styles.title}>계정 정보 수정</Text>
+    <Text style={styles.caption}>변경한 정보는 마이페이지에 바로 반영돼요.</Text>
+    {loading ? <ActivityIndicator color="#315B43" /> : <>
+      <Text style={styles.label}>이름</Text>
+      <TextInput style={styles.input} value={form.username} onChangeText={value => setField('username', value)} maxLength={100} />
+      <Text style={styles.label}>이메일</Text>
+      <TextInput style={styles.input} value={form.email} onChangeText={value => setField('email', value)} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={254} />
+      <Text style={styles.label}>전화번호</Text>
+      <TextInput style={styles.input} value={form.phone} onChangeText={value => setField('phone', value)} keyboardType="phone-pad" maxLength={20} />
+      <Text style={styles.label}>생년월일 <Text style={styles.optional}>(선택)</Text></Text>
+      <View style={styles.dateRow}>
+        <TouchableOpacity style={[styles.input, styles.dateButton]} onPress={() => setShowDatePicker(true)}>
+          <Text style={form.birthdate ? styles.dateText : styles.datePlaceholder}>{form.birthdate || '날짜 선택'}</Text>
+        </TouchableOpacity>
+        {!!form.birthdate && <TouchableOpacity style={styles.clearDate} onPress={() => setField('birthdate', '')}><Text style={styles.clearDateText}>지우기</Text></TouchableOpacity>}
+      </View>
+      {showDatePicker && <DateTimePicker value={selectedDate} maximumDate={new Date()} mode="date" display={Platform.OS === 'ios' ? 'spinner' : 'default'} onChange={handleDateChange} />}
+      <TouchableOpacity style={styles.button} onPress={save} disabled={saving}>
+        {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>변경사항 저장</Text>}
       </TouchableOpacity>
-    </View>
-  );
+    </>}
+  </ScrollView>;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: "#fff",
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 30,
-  },
-  input: {
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    marginBottom: 15,
-  },
-  button: {
-    backgroundColor: "#6B8EFF",
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 17,
-    fontWeight: "600",
-  },
+  screen: { flexGrow: 1, padding: 24, backgroundColor: '#F7F7F2' },
+  title: { color: '#202923', fontSize: 25, fontWeight: '800', marginTop: 10 },
+  caption: { color: '#7C857F', fontSize: 13, marginTop: 8, marginBottom: 25 },
+  label: { color: '#536253', fontSize: 12, fontWeight: '700', marginBottom: 7 },
+  optional: { color: '#9AA29C', fontWeight: '500' },
+  input: { backgroundColor: '#FFFFFF', borderColor: '#E7E9E2', borderWidth: 1, borderRadius: 13, padding: 14, marginBottom: 17, color: '#202923' },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  dateButton: { flex: 1, justifyContent: 'center' },
+  dateText: { color: '#202923', fontSize: 14 },
+  datePlaceholder: { color: '#9AA29C', fontSize: 14 },
+  clearDate: { paddingVertical: 13, paddingHorizontal: 14, marginBottom: 17, borderRadius: 12, backgroundColor: '#E8EFE4' },
+  clearDateText: { color: '#315B43', fontSize: 12, fontWeight: '700' },
+  button: { height: 50, borderRadius: 13, backgroundColor: '#315B43', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  buttonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 });

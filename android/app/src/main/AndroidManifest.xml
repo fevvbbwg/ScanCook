@@ -29,8 +29,23 @@
             android:roundIcon="@mipmap/ic_launcher_round"
             android:allowBackup="false"
             android:theme="@style/AppTheme"
-            android:usesCleartextTraffic="true"
+            android:usesCleartextTraffic="false"
             android:supportsRtl="true">
+
+        <meta-data
+                android:name="com.kakao.sdk.AppKey"
+                android:value="@string/kakao_app_key" />
+
+        <activity
+                android:name="com.kakao.sdk.auth.AuthCodeHandlerActivity"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:host="oauth" android:scheme="kakao4a83cf3f858383a312283e56922d2a01" />
+            </intent-filter>
+        </activity>
 
         <activity
                 android:name=".MainActivity"

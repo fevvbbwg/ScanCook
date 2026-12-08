@@ -19,12 +19,18 @@ public class ScannedBarcodeController {
     }
 
     @PostMapping
-    public ResponseEntity<ScannedBarcode> saveBarcode(@RequestBody ScannedBarcode barcode) {
-        return ResponseEntity.ok(service.save(barcode));
+    public ResponseEntity<?> saveBarcode(@RequestBody ScannedBarcode barcode,
+                                         @RequestAttribute("authenticatedUserID") String userID) {
+        if (barcode.getBarcodeValue() == null || barcode.getBarcodeValue().isBlank()
+                || barcode.getBarcodeValue().length() > 128) {
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", "바코드 값은 1~128자로 입력해 주세요."));
+        }
+        return ResponseEntity.ok(service.save(new ScannedBarcode(barcode.getBarcodeValue().trim(), userID)));
     }
 
     @GetMapping
-    public ResponseEntity<List<ScannedBarcode>> getAllBarcodes() {
-        return ResponseEntity.ok(service.getAll());
+    public ResponseEntity<List<ScannedBarcode>> getUserBarcodes(
+            @RequestAttribute("authenticatedUserID") String userID) {
+        return ResponseEntity.ok(service.getByUserID(userID));
     }
 }

@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface ScannedBarcodeService {
     ScannedBarcode save(ScannedBarcode barcode);
-    List<ScannedBarcode> getAll();
+    List<ScannedBarcode> getByUserID(String userID);
 }

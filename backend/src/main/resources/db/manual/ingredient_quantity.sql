@@ -1,0 +1,2 @@
+ALTER TABLE ingredient
+    ADD COLUMN quantity INTEGER NULL DEFAULT 1;

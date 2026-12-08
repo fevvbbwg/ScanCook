@@ -1,101 +1,89 @@
-<<<<<<< HEAD
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
-
-# Getting Started
-
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
-
-## Step 1: Start Metro
-
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
-=======
 # ScanCook
->>>>>>> 7bc940c44c7d9e77ab697f09c32fa4423361db82
+
+### 냉장고의 재료를 오늘의 요리와 내일의 장보기로 연결하는 앱
+
+재료를 기록하고 레시피를 찾는 데서 끝나지 않습니다. **두 요리의 순서를 바꾸면 어떤 재료가 부족해지는지** 비교하고, 영수증으로 확인한 구매량과 실제 조리량을 반영해 다음 요리의 예상 재고를 다시 계산합니다.
+
+React Native · Spring Boot · H2/MariaDB · Android 에뮬레이터 시연  
+[소스 코드와 실행 방법](https://github.com/fevvbbwg/ScanCook) · [18초 시연 영상](screenshots/demo.mp4) · [기술 구현 자세히 보기](TECHNICAL_NOTES.md)
+
+## 가장 먼저 보여주고 싶은 숫자
+
+```text
+간장 40ml 등록
+영수증 1병의 내용량을 사용자가 확인  +500ml
+두부조림에서 실제 사용                −35ml
+────────────────────────────────────────
+지금 냉장고                         505ml
+내일 간장계란밥에 쓸 예정            −20ml
+내일 조리 후 예상                   485ml
+```
+
+`1병`을 곧바로 `500ml`로 간주하지 않습니다. 포장 내용량을 확인하기 전에는 장보기의 `간장 10ml`와도 맞추지 않습니다. 확정 재고 **505ml**와 아직 차감하지 않은 예상 **485ml**는 화면과 데이터에서 분리합니다.
+
+## 앱에서 실제로 따라간 흐름
+
+| 홈에서 시작 | 냉장고 재고 확인 |
+| --- | --- |
+| <img src="screenshots/home.png" width="320" alt="ScanCook 홈과 레시피 진입" /> | <img src="screenshots/fridge.png" width="320" alt="소비기한 임박 재료와 등록 방법을 보여주는 냉장고" /> |
+| 레시피 추천, 냉장고, 영수증 등록으로 이어지는 출발점입니다. | 소비기한이 임박한 두부 300g과 직접·바코드·영수증 등록 흐름을 확인합니다. |
+
+| 01. 순서를 바꿔 비교 | 02. 날짜별 계획 저장 |
+| --- | --- |
+| <img src="screenshots/compare-live.png" width="320" alt="오늘 간장계란밥과 내일 두부조림 순서의 차이" /> | <img src="screenshots/plan-list.png" width="320" alt="날짜별 이틀 요리 계획과 장보기 목록" /> |
+| 기존 장보기 간장 10ml를 반영해도 두부 300g은 내일 부족하다는 점을 보여줍니다. | 계획이 저장되면 장보기 목록에 날짜와 새로 담을 재료가 함께 나타납니다. |
+
+| 03. 포장 내용량 확인 | 04. 실제 조리량 기록 |
+| --- | --- |
+| <img src="screenshots/receipt-proof.png" width="320" alt="간장 한 병을 500ml로 확인한 기록" /> | <img src="screenshots/movement-ledger.png" width="320" alt="40ml 등록, 500ml 구매, 35ml 사용 기록" /> |
+| 영수증의 후보를 검토한 뒤 `500ml/병`을 확인합니다. 확정한 품목과 내용량만 저장합니다. | 계획한 30ml 대신 35ml를 쓰면 재고 차감과 계획 완료를 함께 기록합니다. 변화 이력에서 출처를 확인합니다. |
+
+| 05. 다음 요리 재계산 |
+| --- |
+| <img src="screenshots/tomorrow.png" width="320" alt="현재 간장 505ml와 다음 요리 후 예상 485ml" /> |
+| 다음 요리에 20ml를 배정하면 485ml가 남습니다. 확정 재고 505ml와 미래 예상 485ml를 구분합니다. |
+
+화면과 [시연 영상](screenshots/demo.mp4)은 Android 에뮬레이터의 로컬 테스트 계정에서 촬영했습니다. 오늘·내일 비교와 날짜별 저장 화면은 2026-12-08 실행에서 다시 촬영했습니다. 재고 변화와 485ml 예상 장면은 앞선 시연 실행 화면이며 모두 개발용 테스트 데이터입니다.
+
+## 한 번의 요리가 끝날 때까지
+
+```mermaid
+flowchart LR
+  A[냉장고 재료 등록] --> B[두 요리의 순서 비교]
+  B --> C[이틀 계획 저장]
+  C --> D[영수증 후보·내용량 확인]
+  D --> E[구매량을 실제 재고에 반영]
+  E --> F[조리한 재료·양 확인]
+  F --> G[재고 차감과 계획 완료]
+  G --> H[다음 요리와 장보기 재계산]
+```
+
+냉장고 재료는 **직접 입력·바코드 조회·영수증 OCR 후보 검토**로 등록할 수 있습니다. 레시피를 고르면 부족한 재료를 장보기에 담고, 구매 후 냉장고에 옮깁니다. 카메라를 사용할 수 없을 때는 사진 선택이나 직접 입력으로 이어지도록 구성했습니다.
+
+## 구현에서 신경 쓴 네 가지
+
+| 문제 | 구현한 판단 | 확인할 코드 |
+| --- | --- | --- |
+| 두 요리가 같은 재고를 두 번 쓰는 문제 | 조리 날짜와 소비기한 순으로 재고 행을 가상 배정하고 수동 장보기 수량도 날짜순으로 한 번만 사용 | [A/B 계산](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/main/java/org/example/backend/Service/MealPreviewService.java) |
+| 비교 뒤 재고가 바뀌는 문제 | 저장할 때 최신 상태로 재계산하고 상태 지문이 다르면 재확인 요청 | [이틀 계획 저장](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/main/java/org/example/backend/Service/MealPlanService.java) |
+| 요청을 다시 보냈을 때 재고가 중복 변경되는 문제 | 영수증과 조리 요청에 멱등 키를 적용하고 재고·계획·변화 기록을 트랜잭션으로 처리 | [통합 시나리오](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/test/java/org/example/backend/PortfolioFlowTests.java) |
+| 결과 숫자를 믿기 어려운 문제 | 실제 입출고는 재고 변화 기록에 남기고 미래 사용량은 별도의 예상으로 표시 | [재고 원장](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/main/java/org/example/backend/Service/InventoryLedger.java) |
+
+**AI 레시피 재구성**도 별도 기능으로 있습니다. 검토한 레시피를 냉장고 재료에 맞춰 바꾸는 제안을 만들지만, 위 재고·장보기 계산은 재현 가능한 규칙 기반 엔진이 맡습니다. AI가 생성한 문장만으로 재고를 바꾸지 않습니다.
+
+## 재현과 검증
+
+로컬 서버에서 [시연 계정 생성 스크립트](https://github.com/fevvbbwg/ScanCook/blob/main/backend/demo-flagship.ps1)를 실행하면 **실행 당일 서울 날짜**로 분리된 테스트 계정과 재고를 만듭니다. 앱에 로그인해 두부조림·간장계란밥을 각각 2인분 선택하면 순서 비교를 재현할 수 있습니다.
+
+```powershell
+cd backend
+.\gradlew.bat test
+```
+
+2026-12-08 로컬 실행에서 백엔드 테스트 **20건 통과**, 외부 AI 실제 호출 평가 **1건 건너뜀**을 확인했습니다. Android `installDebug`도 통과했습니다. [40→540→505→485ml 통합 테스트](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/test/java/org/example/backend/PortfolioFlowTests.java)는 화면 수치와 연결되는 API·DB 근거를 검사합니다.
+
+## 검증 범위
+
+에뮬레이터와 로컬 H2에서 대표 흐름을 확인했습니다. **실기기 카메라·OCR·카카오 로그인, MariaDB 마이그레이션, 실제 AI 생성 결과와 사용자 사용성**은 아직 검증하지 않았습니다. 화면 수치는 개발용 테스트 데이터이며 시간 절약이나 음식물 쓰레기 감소 성과를 측정한 수치는 아닙니다.
+
+[프로젝트 전체 설계와 구현 상태](https://github.com/fevvbbwg/ScanCook/blob/main/docs/SCANCOOK_FLAGSHIP_BUILD_SPEC.md) · [소스 저장소](https://github.com/fevvbbwg/ScanCook)

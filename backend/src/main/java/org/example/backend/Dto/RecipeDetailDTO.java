@@ -29,6 +29,7 @@ public class RecipeDetailDTO {
     private String ckgTimeNm;
     private String firstRegDt;
     private String rcpImgUrl;
+    private String steps;
 
     // ✅ 관련 레시피 목록
     private List<RelatedRecipeDTO> related;
@@ -54,6 +55,7 @@ public class RecipeDetailDTO {
         this.ckgTimeNm = entity.getCkgTimeNm();
         this.firstRegDt = entity.getFirstRegDt();
         this.rcpImgUrl = entity.getRcpImgUrl();
+        this.steps = entity.getSteps();
     }
 
     // ✅ 관련 레시피까지 포함하는 생성자

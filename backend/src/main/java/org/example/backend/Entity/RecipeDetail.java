@@ -68,6 +68,9 @@ public class RecipeDetail {
     @Column(name = "RCP_IMG_URL", columnDefinition = "TEXT")
     private String rcpImgUrl;
 
+    @Column(name = "COOKING_STEPS", columnDefinition = "TEXT")
+    private String steps;
+
 
     public RecipeDetail() {}
 }

@@ -62,6 +62,16 @@ yarn-error.log
 
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*
+/metro-flagship*.log
+/flagship-*.png
+/data/
+/outputs/
+/*.png
+/*.log
+/scancook-window.xml
+/window.xml
+/feature-window.xml
+/bundle-check.js
 
 # testing
 /coverage

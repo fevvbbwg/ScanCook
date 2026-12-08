@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Linking,
+  PermissionsAndroid,
+  Platform,
   StyleSheet,
   Vibration,
   View,
@@ -14,39 +17,99 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 const QRCodeScanner = () => {
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [cameraAllowed, setCameraAllowed] = useState(Platform.OS !== 'android');
+  const [currentBarcode, setCurrentBarcode] = useState('');
   const ref = useRef(null);
+  const requestController = useRef(null);
   const navigation = useNavigation();
   const route = useRoute();
-  const { userID } = route.params;
+  const { userID } = route.params || {};
 
   useEffect(() => {
     setScanned(false);
+    requestCameraPermission();
   }, []);
 
+  const requestCameraPermission = async () => {
+    if (Platform.OS !== 'android') return;
+    try {
+      const permission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
+        title: '카메라 권한',
+        message: '바코드를 스캔하려면 카메라 접근을 허용해 주세요.',
+        buttonNegative: '취소',
+        buttonPositive: '허용',
+      });
+      setCameraAllowed(permission === PermissionsAndroid.RESULTS.GRANTED);
+    } catch (error) {
+      setCameraAllowed(false);
+    }
+  };
+
+  const openManualEntry = (barcode) => {
+    requestController.current?.abort();
+    requestController.current = null;
+    setLoading(false);
+    const scannedValue = String(barcode || '').trim();
+    navigation.navigate('IngredientRegister', {
+      productData: { barcode: scannedValue.length <= 64 ? scannedValue : '', name: '', brand: '', category: '', image: null },
+      userID,
+    });
+  };
+
+  const fetchJsonWithTimeout = async (url, signal) => {
+    const controller = new AbortController();
+    const abortFromParent = () => controller.abort();
+    signal.addEventListener('abort', abortFromParent, { once: true });
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`상품 조회 오류 (${response.status})`);
+      return await response.json();
+    } finally {
+      clearTimeout(timeoutId);
+      signal.removeEventListener('abort', abortFromParent);
+    }
+  };
+
   const fetchFoodData = async (barcode) => {
+    const cleanBarcode = String(barcode).trim();
+    if (!/^(?:\d{8}|\d{12,14})$/.test(cleanBarcode)) {
+      Alert.alert('상품 바코드가 아니에요', '상품 정보 조회는 숫자 8자리 또는 12~14자리 코드만 지원해요.', [
+        { text: '다시 스캔', style: 'cancel', onPress: () => setScanned(false) },
+        { text: '직접 등록', onPress: () => openManualEntry(cleanBarcode) },
+      ]);
+      return;
+    }
+    const controller = new AbortController();
+    requestController.current = controller;
     try {
       setLoading(true);
-      const cleanBarcode = String(barcode).trim();
 
       // 1️⃣ Open Food Facts (글로벌)
-      let response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanBarcode}.json`);
-      let data = await response.json();
+      let data = { status: 0 };
+      try {
+        data = await fetchJsonWithTimeout(`https://world.openfoodfacts.org/api/v2/product/${cleanBarcode}.json`, controller.signal);
+      } catch {
+        if (controller.signal.aborted) return;
+      }
 
       // 2️⃣ 글로벌 실패 시 한국 DB 재시도
       if (data.status !== 1 || !data.product) {
-        console.log('🌏 OFF 글로벌 실패 → 한국 DB 재시도');
-        response = await fetch(`https://kr.openfoodfacts.org/api/v2/product/${cleanBarcode}.json`);
-        data = await response.json();
+        try {
+          data = await fetchJsonWithTimeout(`https://kr.openfoodfacts.org/api/v2/product/${cleanBarcode}.json`, controller.signal);
+        } catch {
+          if (controller.signal.aborted) return;
+          data = { status: 0 };
+        }
       }
 
       // 3️⃣ 한국 DB도 실패 시 UPCitemdb 보조 조회
       if (data.status !== 1 || !data.product) {
-        console.log('🔄 OFF 실패 → UPCitemdb 시도');
         try {
-          const upcResponse = await fetch(
-            `https://api.upcitemdb.com/prod/trial/lookup?upc=${cleanBarcode}`
+          const upcData = await fetchJsonWithTimeout(
+            `https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(cleanBarcode)}`,
+            controller.signal,
           );
-          const upcData = await upcResponse.json();
 
           // UPCitemdb 응답 정상 처리
           if (upcData.items && upcData.items.length > 0) {
@@ -61,13 +124,10 @@ const QRCodeScanner = () => {
               },
             };
           }
-        } catch (upcError) {
-          // ❌ 할당량 초과, 네트워크 오류 등 — 경고 없이 무시
-          console.log('⚠️ UPCitemdb 요청 실패 또는 제한 초과 (무시)');
+        } catch {
+          if (controller.signal.aborted) return;
         }
       }
-
-      setLoading(false);
 
       // ✅ 조회 성공 → 등록 화면 이동
       if (data.status === 1 && data.product) {
@@ -88,19 +148,21 @@ const QRCodeScanner = () => {
           [
             {
               text: '확인',
-              onPress: () =>
-                navigation.navigate('IngredientRegister', {
-                  productData: { barcode: cleanBarcode, name: '', brand: '', category: '', image: null },
-                  userID,
-                }),
+              onPress: () => openManualEntry(cleanBarcode),
             },
           ]
         );
       }
     } catch (error) {
+      if (!controller.signal.aborted) {
+        Alert.alert('조회 결과가 없어요', '상품 정보를 불러오지 못했어요. 바코드를 보관하고 직접 등록할 수 있습니다.', [
+          { text: '다시 스캔', style: 'cancel', onPress: () => setScanned(false) },
+          { text: '직접 입력', onPress: () => openManualEntry(cleanBarcode) },
+        ]);
+      }
+    } finally {
+      if (requestController.current === controller) requestController.current = null;
       setLoading(false);
-      console.log('❌ Fetch Error:', error);
-      Alert.alert('오류', '제품 정보를 불러오는 중 문제가 발생했습니다.');
     }
   };
 
@@ -110,12 +172,13 @@ const QRCodeScanner = () => {
     Vibration.vibrate(200);
 
     const codeValue = event.nativeEvent.codeStringValue;
+    setCurrentBarcode(codeValue);
     fetchFoodData(codeValue);
   };
 
   return (
     <View style={styles.container}>
-      <Camera
+      {cameraAllowed ? <Camera
         ref={ref}
         style={styles.scanner}
         cameraType={CameraType.Back}
@@ -124,31 +187,39 @@ const QRCodeScanner = () => {
         showFrame={true}
         laserColor="red"
         frameColor="blue"
-      />
+      /> : <View style={styles.permissionState}>
+        <Text style={styles.permissionTitle}>카메라 권한이 필요해요</Text>
+        <Text style={styles.permissionCopy}>권한을 허용하면 상품 바코드를 스캔할 수 있어요.</Text>
+        <TouchableOpacity style={styles.permissionButton} onPress={requestCameraPermission}><Text style={styles.buttonText}>권한 요청하기</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => Linking.openSettings()}><Text style={styles.settingsText}>앱 설정 열기</Text></TouchableOpacity>
+      </View>}
 
-      <View style={styles.overlay}>
+      {cameraAllowed && <View style={styles.overlay}>
         {loading ? (
           <>
             <ActivityIndicator size="large" color="#fff" />
-            <Text style={styles.text}>식품 정보를 불러오는 중...</Text>
+            <Text style={styles.text}>상품 DB를 확인하고 있어요</Text>
+            <TouchableOpacity style={styles.button} onPress={() => openManualEntry(currentBarcode)}>
+              <Text style={styles.buttonText}>기다리지 않고 직접 입력</Text>
+            </TouchableOpacity>
           </>
         ) : (
           <>
-            <Text style={styles.text}>QR 또는 바코드를 스캔하세요</Text>
+            <Text style={styles.text}>식품 상품 바코드를 스캔하세요</Text>
 
             <TouchableOpacity style={styles.button} onPress={() => setScanned(false)}>
               <Text style={styles.buttonText}>다시 스캔</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.button, { marginTop: 10, backgroundColor: '#555' }]}
+              style={[styles.button, styles.backButton]}
               onPress={() => navigation.goBack()}
             >
               <Text style={styles.buttonText}>뒤로가기</Text>
             </TouchableOpacity>
           </>
         )}
-      </View>
+      </View>}
     </View>
   );
 };
@@ -156,6 +227,11 @@ const QRCodeScanner = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scanner: { flex: 1 },
+  permissionState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#F7F7F2' },
+  permissionTitle: { fontSize: 20, fontWeight: '800', color: '#202923' },
+  permissionCopy: { marginTop: 8, fontSize: 13, color: '#7C857F', textAlign: 'center' },
+  permissionButton: { marginTop: 24, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, backgroundColor: '#315B43' },
+  settingsText: { marginTop: 18, color: '#315B43', fontSize: 13, fontWeight: '700' },
   overlay: { position: 'absolute', bottom: 60, width: '100%', alignItems: 'center' },
   text: { fontSize: 18, color: 'white', marginTop: 10, fontWeight: 'bold' },
   button: {
@@ -165,6 +241,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 10,
   },
+  backButton: { marginTop: 10, backgroundColor: '#555' },
   buttonText: { color: 'white', fontWeight: 'bold' },
 });
 

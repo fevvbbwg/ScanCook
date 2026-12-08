@@ -18,4 +18,8 @@ public class IngredientDTO {
     private String image;
     private String expirationDate;
     private String userID;
+    private Integer quantity;
+    private String unit;
+    private String note;
+    private String storageLocation;
 }
