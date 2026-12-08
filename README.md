@@ -1,11 +1,24 @@
 # ScanCook
 
-### 냉장고의 재료를 오늘의 요리와 내일의 장보기로 연결하는 앱
+<p align="center">
+  <strong>두부조림을 오늘 할까, 간장계란밥을 오늘 할까?</strong><br />
+  순서를 바꿔 보고, 내일 부족해질 재료를 장보기 목록에 반영하세요.
+</p>
+
+<p align="center">
+  <img src="screenshots/compare-live.png" width="320" alt="두 요리의 순서를 비교하고 부족한 재료를 확인하는 화면" />
+  &nbsp;&nbsp;
+  <img src="screenshots/plan-list.png" width="320" alt="비교 결과를 날짜별 요리 계획과 장보기 목록으로 저장한 화면" />
+</p>
+
+<p align="center">
+  <strong>01 · 순서를 바꿔 비교</strong>　→　<strong>02 · 필요한 재료 확인</strong>　→　<strong>03 · 이틀 계획에 저장</strong><br />
+  <a href="screenshots/demo.mp4">18초 시연 영상 보기</a> · <a href="TECHNICAL_NOTES.md">기술 설계와 구현 보기</a>
+</p>
 
 재료를 기록하고 레시피를 찾는 데서 끝나지 않습니다. **두 요리의 순서를 바꾸면 어떤 재료가 부족해지는지** 비교하고, 영수증으로 확인한 구매량과 실제 조리량을 반영해 다음 요리의 예상 재고를 다시 계산합니다.
 
-React Native · Spring Boot · H2/MariaDB · Android 에뮬레이터 시연  
-[소스 코드와 실행 방법](https://github.com/fevvbbwg/ScanCook) · [18초 시연 영상](screenshots/demo.mp4) · [기술 구현 자세히 보기](TECHNICAL_NOTES.md)
+냉장고 재고 기준 이틀 식단 시뮬레이션 · React Native · Spring Boot · Android 에뮬레이터 시연
 
 ## 가장 먼저 보여주고 싶은 숫자
 
@@ -28,17 +41,12 @@ React Native · Spring Boot · H2/MariaDB · Android 에뮬레이터 시연
 | <img src="screenshots/home.png" width="320" alt="ScanCook 홈과 레시피 진입" /> | <img src="screenshots/fridge.png" width="320" alt="소비기한 임박 재료와 등록 방법을 보여주는 냉장고" /> |
 | 레시피 추천, 냉장고, 영수증 등록으로 이어지는 출발점입니다. | 소비기한이 임박한 두부 300g과 직접·바코드·영수증 등록 흐름을 확인합니다. |
 
-| 01. 순서를 바꿔 비교 | 02. 날짜별 계획 저장 |
-| --- | --- |
-| <img src="screenshots/compare-live.png" width="320" alt="오늘 간장계란밥과 내일 두부조림 순서의 차이" /> | <img src="screenshots/plan-list.png" width="320" alt="날짜별 이틀 요리 계획과 장보기 목록" /> |
-| 기존 장보기 간장 10ml를 반영해도 두부 300g은 내일 부족하다는 점을 보여줍니다. | 계획이 저장되면 장보기 목록에 날짜와 새로 담을 재료가 함께 나타납니다. |
-
-| 03. 포장 내용량 확인 | 04. 실제 조리량 기록 |
+| 01. 포장 내용량 확인 | 02. 실제 조리량 기록 |
 | --- | --- |
 | <img src="screenshots/receipt-proof.png" width="320" alt="간장 한 병을 500ml로 확인한 기록" /> | <img src="screenshots/movement-ledger.png" width="320" alt="40ml 등록, 500ml 구매, 35ml 사용 기록" /> |
 | 영수증의 후보를 검토한 뒤 `500ml/병`을 확인합니다. 확정한 품목과 내용량만 저장합니다. | 계획한 30ml 대신 35ml를 쓰면 재고 차감과 계획 완료를 함께 기록합니다. 변화 이력에서 출처를 확인합니다. |
 
-| 05. 다음 요리 재계산 |
+| 03. 다음 요리 재계산 |
 | --- |
 | <img src="screenshots/tomorrow.png" width="320" alt="현재 간장 505ml와 다음 요리 후 예상 485ml" /> |
 | 다음 요리에 20ml를 배정하면 485ml가 남습니다. 확정 재고 505ml와 미래 예상 485ml를 구분합니다. |
