@@ -38,7 +38,7 @@
       .button.secondary { background: transparent; color: var(--green); }
       .proofline { margin-top: 24px; color: #748179; font-size: 12px; line-height: 1.7; }
       .video-stage { position: relative; display: flex; min-height: 650px; align-items: center; justify-content: center; margin: 0; padding: 26px; border: 1px solid #dce6d9; border-radius: 32px; background: radial-gradient(ellipse at 50% 15%, #e2eee1, #f7f8f3 70%); }
-      .video-stage video { display: block; width: min(73%, 310px); border: 7px solid #19251e; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px #1b302025; }
+      .video-stage video { display: block; width: min(73%, 330px); height: 520px; object-fit: cover; object-position: center 62%; border: 7px solid #19251e; border-radius: 28px; background: #fff; box-shadow: 0 28px 70px #1b302025; }
       .video-stage figcaption { position: absolute; right: 20px; bottom: 24px; max-width: 165px; padding: 12px 14px; border: 1px solid #dce6d9; border-radius: 14px; background: #fff; color: var(--green); box-shadow: 0 12px 32px #1b302017; font-size: 12px; font-weight: 800; line-height: 1.5; }
       .demo-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 35px; align-items: center; margin-bottom: 52px; }
       .demo-layout h3 { margin: 0 0 14px; font-size: 27px; letter-spacing: -.05em; }
@@ -98,7 +98,7 @@
         .hero { grid-template-columns: 1fr; gap: 36px; padding: 48px 0 55px; }
         .demo-layout { grid-template-columns: 1fr; }
         .video-stage { min-height: 560px; }
-        .video-stage video { width: min(63%, 270px); }
+        .video-stage video { width: min(63%, 270px); height: 520px; }
         .demo { min-height: 570px; }
         .math { grid-template-columns: 1fr; }
         .math-copy { padding: 32px 28px 0; }
@@ -111,7 +111,7 @@
         .nav { height: 64px; }
         .nav a { font-size: 12px; }
         .video-stage { min-height: 520px; padding: 16px; border-radius: 23px; }
-        .video-stage video { width: min(69%, 240px); border-width: 5px; }
+        .video-stage video { width: min(69%, 240px); height: 460px; border-width: 5px; }
         .video-stage figcaption { right: 8px; bottom: 10px; max-width: 140px; font-size: 10px; }
         .demo { min-height: 520px; padding: 19px; border-radius: 23px; }
         .demo-controls button { font-size: 12px; }
@@ -142,7 +142,7 @@
           <p class="proofline">React Native · Spring Boot · H2 / MariaDB<br />Android 에뮬레이터에서 재고 비교부터 계획 저장까지 확인</p>
         </div>
         <figure class="video-stage" id="actual-demo">
-          <video autoplay muted loop playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/compare-live.png" aria-label="실제 앱에서 두부조림과 간장계란밥의 순서를 바꿔 새 장보기 목록 0종과 1종을 비교하는 13초 영상">
+          <video autoplay muted loop playsinline controls preload="metadata" poster="assets/order-switch-poster.png" aria-label="실제 앱에서 두부조림과 간장계란밥의 순서를 바꿔 새 장보기 목록 0종과 1종을 비교하는 13초 영상">
             <source src="assets/order-switch.mp4" type="video/mp4" />
             <a href="assets/order-switch.mp4">실제 앱 시연 영상 보기</a>
           </video>
