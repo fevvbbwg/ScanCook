@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f5ef" />
+    <meta name="description" content="ScanCook은 오늘과 내일의 요리 순서를 비교해 냉장고 재고와 장보기 목록을 함께 계산하는 앱입니다." />
+    <title>ScanCook — 오늘의 선택이 내일 장보기를 바꿉니다</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17251e;
+        --muted: #64736a;
+        --green: #285c45;
+        --green-dark: #173d2d;
+        --mint: #dce9dc;
+        --paper: #f4f5ef;
+        --white: #fff;
+        --line: #dce3d9;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+      a { color: inherit; }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+      .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 800; letter-spacing: -.04em; }
+      .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 12px; background: var(--green); color: white; font-size: 18px; }
+      .nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 650; }
+      .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 55px; align-items: center; padding: 72px 0 78px; }
+      .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c8d8ca; border-radius: 99px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .04em; }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: #5a9b6e; }
+      h1 { margin: 22px 0 18px; font-size: clamp(42px, 5.4vw, 67px); line-height: 1.12; letter-spacing: -.075em; }
+      h1 span { color: var(--green); }
+      .lead { max-width: 480px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.8; word-break: keep-all; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 1px solid var(--green); border-radius: 13px; background: var(--green); color: white; text-decoration: none; font-size: 14px; font-weight: 750; }
+      .button.secondary { background: transparent; color: var(--green); }
+      .proofline { margin-top: 24px; color: #748179; font-size: 12px; line-height: 1.7; }
+      .screens { position: relative; display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 620px; padding: 30px; border: 1px solid #e5e9e1; border-radius: 32px; background: radial-gradient(ellipse at 50% 15%, #e2eee1 0, #f7f8f3 66%); }
+      .screen { display: block; width: min(44%, 255px); height: auto; border: 7px solid #19251e; border-radius: 26px; background: white; box-shadow: 0 28px 70px #1b30201d; }
+      .screen:first-child { transform: translateY(-18px) rotate(-2deg); }
+      .screen:last-child { transform: translateY(20px) rotate(2deg); }
+      .floating { position: absolute; right: 5%; bottom: 9%; padding: 14px 18px; border: 1px solid #dfebdf; border-radius: 17px; background: white; box-shadow: 0 16px 45px #193c251c; }
+      .floating small { display: block; color: var(--muted); font-size: 11px; }
+      .floating strong { display: block; margin-top: 5px; color: var(--green); font-size: 16px; }
+      .section { padding: 88px 0; border-top: 1px solid var(--line); }
+      .section-head { max-width: 710px; margin-bottom: 34px; }
+      .kicker { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+      h2 { margin: 12px 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.2; letter-spacing: -.06em; }
+      .section-head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; word-break: keep-all; }
+      .compare { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .compare-card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--white); }
+      .compare-title { display: flex; align-items: center; justify-content: space-between; padding: 19px 22px 16px; }
+      .compare-title strong { font-size: 17px; }
+      .compare-title span { color: var(--muted); font-size: 12px; }
+      .compare-card img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; border-top: 1px solid var(--line); }
+      .math { display: grid; grid-template-columns: .8fr 1.2fr; overflow: hidden; border-radius: 28px; background: var(--green-dark); color: white; }
+      .math-copy { padding: 42px; }
+      .math-copy .kicker { color: #a8cfad; }
+      .math-copy h2 { max-width: 370px; }
+      .math-copy p { max-width: 390px; color: #c5d2c8; line-height: 1.8; }
+      .ledger { margin: 24px; padding: 26px; border: 1px solid #ffffff24; border-radius: 20px; background: #ffffff0b; font: 14px/2.1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .ledger div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ffffff1b; }
+      .ledger div:last-child { border: 0; }
+      .ledger .total { margin-top: 6px; padding-top: 9px; color: #c4e5c7; font-weight: 800; }
+      .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: item; }
+      .step { min-height: 170px; padding: 23px; border: 1px solid var(--line); border-radius: 18px; background: white; }
+      .step::before { counter-increment: item; content: "0" counter(item); display: block; margin-bottom: 28px; color: #7ca189; font-size: 12px; font-weight: 800; }
+      .step strong { display: block; margin-bottom: 8px; font-size: 15px; }
+      .step span { color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .engineering { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .engineering article { padding: 25px; border-radius: 18px; background: #e8eee6; }
+      .engineering b { display: block; margin-bottom: 11px; color: var(--green); font-size: 15px; }
+      .engineering p { margin: 0; color: #53645a; font-size: 13px; line-height: 1.75; }
+      .note { margin-top: 20px; padding: 17px 20px; border-left: 3px solid #7aa284; background: #e9eee7; color: #58655d; font-size: 13px; line-height: 1.7; }
+      .closing { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 35px 0 58px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+      .closing-links { display: flex; gap: 18px; }
+      .closing-links a { color: var(--green); font-weight: 700; text-decoration: none; }
+      @media (max-width: 800px) {
+        .hero { grid-template-columns: 1fr; gap: 36px; padding: 48px 0 55px; }
+        .screens { min-height: 540px; }
+        .screen { width: min(43%, 230px); }
+        .math { grid-template-columns: 1fr; }
+        .math-copy { padding: 32px 28px 0; }
+        .ledger { margin: 22px; }
+        .steps { grid-template-columns: repeat(2, 1fr); }
+        .engineering { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 480px) {
+        .wrap { width: min(100% - 28px, 1120px); }
+        .nav { height: 64px; }
+        .nav a { font-size: 12px; }
+        .screens { min-height: 445px; gap: 10px; padding: 18px; border-radius: 23px; }
+        .screen { border-width: 5px; border-radius: 19px; }
+        .floating { right: 3%; bottom: 6%; padding: 11px 13px; }
+        .compare { grid-template-columns: 1fr; }
+        .compare-card img { height: 250px; }
+        .steps { gap: 8px; }
+        .step { min-height: 150px; padding: 17px; }
+        .closing { align-items: flex-start; flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap nav">
+      <a class="brand" href="#top" aria-label="ScanCook 홈"><span class="brand-mark">S</span> ScanCook</a>
+      <a href="https://github.com/fevvbbwg/ScanCook">GitHub 저장소 ↗</a>
+    </header>
+
+    <main id="top" class="wrap">
+      <section class="hero">
+        <div>
+          <span class="eyebrow"><i class="dot"></i> FRIDGE → MEAL → SHOPPING</span>
+          <h1>오늘 메뉴 하나가<br /><span>내일 장보기</span>를<br />바꿉니다.</h1>
+          <p class="lead">두부조림과 간장계란밥, 어떤 순서로 만들까요? 냉장고 재고를 두 번 쓰지 않도록 순서를 비교하고, 부족해질 재료를 이틀 계획과 장보기 목록에 연결합니다.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/fevvbbwg/ScanCook">코드와 실행 방법 보기 <span>↗</span></a>
+            <a class="button secondary" href="https://github.com/fevvbbwg/ScanCook/blob/main/screenshots/demo.mp4">18초 시연 보기 <span>▶</span></a>
+          </div>
+          <p class="proofline">React Native · Spring Boot · H2 / MariaDB<br />Android 에뮬레이터에서 재고 비교부터 계획 저장까지 확인</p>
+        </div>
+        <div class="screens" aria-label="앱의 오늘 내일 비교와 저장된 장보기 화면">
+          <img class="screen" src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/compare-live.png" alt="두 요리의 순서를 바꿔 재고 사용을 비교하는 ScanCook 화면" />
+          <img class="screen" src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/plan-list.png" alt="오늘과 내일의 요리 계획이 장보기 목록에 저장된 화면" />
+          <div class="floating"><small>이틀 계획을 저장하면</small><strong>필요한 재료가 목록으로</strong></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="kicker">The decision</span>
+          <h2>레시피 두 개, 순서는 두 가지.<br />장보기 결과는 달라집니다.</h2>
+          <p>같은 냉장고를 기준으로 메뉴 순서를 바꿔 비교합니다. 먼저 고른 요리에서 이미 배정한 재료를 다음 요리가 다시 쓸 수 없게 계산합니다.</p>
+        </div>
+        <div class="compare">
+          <article class="compare-card">
+            <div class="compare-title"><strong>오늘 두부조림</strong><span>순서 A · 내일 간장계란밥</span></div>
+            <img src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/compare-live.png" alt="두부조림을 첫 번째 요리로 선택한 순서 A" loading="lazy" />
+          </article>
+          <article class="compare-card">
+            <div class="compare-title"><strong>이틀 계획 저장</strong><span>비교 결과가 장보기로</span></div>
+            <img src="https://raw.githubusercontent.com/fevvbbwg/ScanCook/main/screenshots/plan-list.png" alt="간장계란밥과 두부조림 계획 저장 후 장보기 목록" loading="lazy" />
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="math">
+          <div class="math-copy">
+            <span class="kicker">Inventory, with evidence</span>
+            <h2>예상 재고와<br />실제 재고를 섞지 않습니다.</h2>
+            <p>영수증의 ‘1병’을 용량 확인 없이 500ml로 바꾸지 않습니다. 포장량을 확인한 구매만 반영하고, 조리 때 실제 사용량을 받아 다음 요리의 예상치를 따로 보여줍니다.</p>
+          </div>
+          <div class="ledger" aria-label="간장 재고 계산 예시">
+            <div><span>등록한 재고</span><span>40 ml</span></div>
+            <div><span>확인한 구매량</span><span>+ 500 ml</span></div>
+            <div><span>조리에서 실제 사용</span><span>− 35 ml</span></div>
+            <div class="total"><span>현재 확정 재고</span><span>505 ml</span></div>
+            <div><span>내일 요리 예정량</span><span>− 20 ml</span></div>
+            <div class="total"><span>내일 조리 후 예상</span><span>485 ml</span></div>
+          </div>
+        </div>
+        <p class="note">숫자는 기능 흐름을 보여주기 위한 개발용 테스트 데이터입니다. 1병이 500ml라는 일반 규칙을 적용하지 않으며, 제품 용량은 사용자가 확인해야 재고에 반영됩니다.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="kicker">One connected flow</span>
+          <h2>재료 입력부터 다음 장보기까지</h2>
+          <p>각 기능을 따로 두지 않고, 실제 요리 한 번을 끝내면 다음 계획이 갱신되는 흐름으로 연결했습니다.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><strong>냉장고 등록</strong><span>직접 입력·바코드·영수증 OCR 후보를 검토해 재료를 추가합니다.</span></div>
+          <div class="step"><strong>요리 순서 비교</strong><span>두 레시피와 인분을 선택해 기존 재고가 어디에 쓰이는지 계산합니다.</span></div>
+          <div class="step"><strong>이틀 계획 저장</strong><span>부족한 재료와 구매 예정량을 날짜가 있는 장보기 계획으로 저장합니다.</span></div>
+          <div class="step"><strong>실제 조리 반영</strong><span>사용량을 확인하고 재고 원장에 남겨 다음 추천·계획에 반영합니다.</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="kicker">Engineering choices</span>
+          <h2>실제 데이터가 틀어지지 않게</h2>
+        </div>
+        <div class="engineering">
+          <article><b>재고 중복 배정 방지</b><p>요리 날짜와 소비기한 순으로 재고를 가상 배정합니다. 같은 재료가 이틀 요리에 두 번 쓰이는 상황을 막습니다.</p></article>
+          <article><b>저장 직전 다시 계산</b><p>비교 화면을 띄운 뒤 재고가 바뀌면 저장 단계에서 최신 상태와 비교해 오래된 계획을 확인받습니다.</p></article>
+          <article><b>AI와 산술 분리</b><p>AI는 레시피 변경안을 제안합니다. 재고 차감과 구매량 계산은 검증 가능한 서버 규칙으로 처리합니다.</p></article>
+        </div>
+        <p class="note">검증 범위: 로컬 H2와 Android 에뮬레이터에서 대표 흐름을 확인했습니다. 실기기 카메라·OCR·카카오 로그인, MariaDB 마이그레이션, 실제 AI 생성 결과와 사용자 사용성은 아직 검증하지 않았습니다.</p>
+      </section>
+
+      <footer class="closing">
+        <span>ScanCook · 냉장고 재고를 내일의 선택으로 연결합니다.</span>
+        <nav class="closing-links" aria-label="추가 자료">
+          <a href="https://github.com/fevvbbwg/ScanCook/blob/main/README.md">README</a>
+          <a href="https://github.com/fevvbbwg/ScanCook/blob/main/TECHNICAL_NOTES.md">기술 노트</a>
+          <a href="https://github.com/fevvbbwg/ScanCook">GitHub ↗</a>
+        </nav>
+      </footer>
+    </main>
+  </body>
+</html>
