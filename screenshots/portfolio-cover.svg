@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">ScanCook</title>
+  <desc id="desc">요리 순서를 비교해 소비기한과 장보기 수량을 확인하는 앱</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#173b32"/>
+      <stop offset="1" stop-color="#0d2925"/>
+    </linearGradient>
+    <linearGradient id="card" x2="1" y2="1">
+      <stop stop-color="#f6f4e9"/>
+      <stop offset="1" stop-color="#eaf1df"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <circle cx="100" cy="305" r="145" fill="#2d5944" opacity=".35"/>
+  <circle cx="620" cy="-75" r="200" fill="#42694e" opacity=".16"/>
+  <g font-family="Arial, 'Noto Sans KR', sans-serif">
+    <text x="68" y="72" fill="#b9e56f" font-size="17" font-weight="700" letter-spacing="3">FOOD PLAN · INVENTORY</text>
+    <text x="66" y="153" fill="#fffdf3" font-size="58" font-weight="800">ScanCook</text>
+    <text x="68" y="205" fill="#d9e8d5" font-size="23">같은 재료도, 요리 순서가 바뀌면 결과가 달라집니다.</text>
+    <text x="68" y="266" fill="#aaceac" font-size="17">냉장고 재고 → 이틀 식단 비교 → 장보기 계획</text>
+    <rect x="752" y="49" width="186" height="222" rx="20" fill="url(#card)"/>
+    <rect x="956" y="49" width="186" height="222" rx="20" fill="url(#card)"/>
+    <text x="777" y="91" fill="#3d6751" font-size="17" font-weight="700">순서 A</text>
+    <text x="777" y="136" fill="#193a2e" font-size="22" font-weight="700">오늘 두부조림</text>
+    <text x="777" y="170" fill="#5b7164" font-size="16">소비기한 전 사용</text>
+    <path d="M777 195h136" stroke="#c8d6c8" stroke-width="2"/>
+    <text x="777" y="240" fill="#26744d" font-size="19" font-weight="700">추가 재료 0종</text>
+    <text x="981" y="91" fill="#3d6751" font-size="17" font-weight="700">순서 B</text>
+    <text x="981" y="136" fill="#193a2e" font-size="22" font-weight="700">내일 두부조림</text>
+    <text x="981" y="170" fill="#5b7164" font-size="16">두부 구매 필요</text>
+    <path d="M981 195h136" stroke="#c8d6c8" stroke-width="2"/>
+    <text x="981" y="240" fill="#a25724" font-size="19" font-weight="700">추가 재료 1종</text>
+  </g>
+</svg>

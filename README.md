@@ -1,5 +1,7 @@
 # ScanCook
 
+![ScanCook: 요리 순서에 따라 달라지는 재고와 장보기 계획](screenshots/portfolio-cover.svg)
+
 <p align="center">
   <strong>두부조림을 오늘 할까, 간장계란밥을 오늘 할까?</strong><br />
   순서를 바꿔 보고, 내일 부족해질 재료를 장보기 목록에 반영하세요.
