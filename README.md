@@ -91,7 +91,7 @@ flowchart LR
 
 ## 재현과 검증
 
-백엔드의 기본 설정은 MariaDB입니다. 로컬 H2 시연에는 `local` 프로필을 사용합니다. `backend` 폴더에서 `\.\gradlew.bat bootRun --args="--spring.profiles.active=local"`로 서버를 실행하면 H2 파일 DB와 8082 포트를 사용합니다. [로컬 설정](backend/src/main/resources/application-local.properties)을 참고하세요.
+백엔드의 기본 설정은 MariaDB입니다. 로컬 H2 시연에는 `local` 프로필을 사용합니다. `backend` 폴더에서 `.\gradlew.bat bootRun --args="--spring.profiles.active=local"`로 서버를 실행하면 H2 파일 DB와 8082 포트를 사용합니다. [로컬 설정](backend/src/main/resources/application-local.properties)을 참고하세요.
 
 로컬 서버에서 [시연 계정 생성 스크립트](https://github.com/fevvbbwg/ScanCook/blob/main/backend/demo-flagship.ps1)를 실행하면 **실행 당일 서울 날짜**로 분리된 테스트 계정과 재고를 만듭니다. 앱에 로그인해 두부조림·간장계란밥을 각각 2인분 선택하면 순서 비교를 재현할 수 있습니다.
 
