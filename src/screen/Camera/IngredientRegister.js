@@ -91,7 +91,7 @@ const IngredientRegister = ({ route, navigation }) => {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.message || '재료를 저장하지 못했어요.');
       }
-      finishRegistration(existingId ? `${name} 수량을 ${count}${unit} 더했어요.` : `${name}을(를) 보관함에 추가했어요.`);
+      finishRegistration(existingId ? `${name} 수량을 ${count}${unit} 더했어요.` : `${name} 재료를 보관함에 추가했어요.`);
     } catch (error) {
       Alert.alert('저장하지 못했어요', error.message || '다시 시도해 주세요.');
     } finally {
