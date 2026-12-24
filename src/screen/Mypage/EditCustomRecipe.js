@@ -43,9 +43,8 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
 
   // ⭐ 식재료
   const [fridgeIngredients, setFridgeIngredients] = useState([]);
-  const [selectedIngredients, setSelectedIngredients] = useState(
-    recipe.ingredients ? recipe.ingredients.split(", ").map(i => i.trim()) : []
-  );
+  const [ingredientText, setIngredientText] = useState(recipe.ingredients || '');
+  const selectedIngredients = ingredientText.split(',').map(i => i.trim()).filter(Boolean);
 
   // ---------------------------------------------------
   // 🔹 냉장고 재료 불러오기
@@ -72,9 +71,9 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
   // ---------------------------------------------------
   const toggleIngredient = (name) => {
     if (selectedIngredients.includes(name)) {
-      setSelectedIngredients(selectedIngredients.filter((i) => i !== name));
+      setIngredientText(selectedIngredients.filter((i) => i !== name).join(', '));
     } else {
-      setSelectedIngredients([...selectedIngredients, name]);
+      setIngredientText([...selectedIngredients, name].join(', '));
     }
   };
 
@@ -102,8 +101,8 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
   // ✔ 수정 저장
   // ---------------------------------------------------
   const updateRecipe = async () => {
-    if (!title || !steps) {
-      Alert.alert("오류", "제목과 조리순서는 필수입니다.");
+    if (!title.trim() || !steps.trim() || selectedIngredients.length === 0) {
+      Alert.alert("오류", "제목, 재료, 조리순서는 필수입니다.");
       return;
     }
 
@@ -179,6 +178,13 @@ const EditCustomRecipeScreen = ({ route, navigation }) => {
 
           {/* 🔥 식재료 수정 */}
           <Text style={styles.label}>🧂 사용 재료</Text>
+          <TextInput
+            style={styles.input}
+            value={ingredientText}
+            onChangeText={setIngredientText}
+            placeholder="재료를 쉼표로 구분해 입력해 주세요"
+            accessibilityLabel="사용 재료"
+          />
           <View style={styles.ingredientContainer}>
             {fridgeIngredients.map((item) => (
               <TouchableOpacity
