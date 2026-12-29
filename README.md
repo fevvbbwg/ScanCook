@@ -100,6 +100,8 @@ cd backend
 .\gradlew.bat test
 ```
 
+프런트에는 Node.js 22 이상이 필요합니다. 보안 수정 버전과 Metro의 이미지 읽기 호환 패치는 `npm ci` 과정에서 적용됩니다. Metro 또는 관련 의존성을 갱신할 때 패치 적용과 Android 번들을 다시 확인해야 합니다.
+
 프런트 검증은 저장소 루트에서 실행합니다.
 
 ```powershell
