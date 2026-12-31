@@ -109,7 +109,7 @@ npm run lint
 npm test -- --runInBand
 ```
 
-2026-12-16 로컬 실행에서 백엔드 테스트 **20건 통과**, 외부 AI 실제 호출 평가 **1건 건너뜀**, 프런트 테스트 **8건 통과**와 ESLint 통과를 확인했습니다. Android `installDebug`도 통과했습니다. [40→540→505→485ml 통합 테스트](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/test/java/org/example/backend/PortfolioFlowTests.java)는 화면 수치와 연결되는 API·DB 근거를 검사합니다.
+2026-12-31 로컬 실행에서 백엔드 테스트 **21건 통과**, 외부 AI 실호출 평가 **1건 미실행**, 프런트 테스트 **8건 통과**, ESLint 통과, npm 감사 **취약점 0건**을 확인했습니다. Android 에뮬레이터에서 로그인, 냉장고 재료 조회, 장보기 목록, 재료 기반 추천과 레시피 상세를 확인했고 두부조림 이미지 응답도 검증했습니다. 카메라 권한 거부 안내 화면은 확인했지만 실제 바코드 인식은 검증하지 않았습니다. [40→540→505→485ml 통합 테스트](https://github.com/fevvbbwg/ScanCook/blob/main/backend/src/test/java/org/example/backend/PortfolioFlowTests.java)는 화면 수치와 연결되는 API·DB 근거를 검사합니다.
 
 ## 검증 범위
 

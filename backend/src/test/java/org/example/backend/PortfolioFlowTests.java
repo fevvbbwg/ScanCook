@@ -46,6 +46,17 @@ class PortfolioFlowTests {
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test
+    void localBraisedTofuRecipeUsesItsMatchingStaticImage() throws Exception {
+        HttpResponse<String> recipeResponse = send("GET", "/api/recipes/900004", null, null);
+        assertEquals(200, recipeResponse.statusCode());
+        assertEquals("/images/tofu-braise.png", json(recipeResponse).path("rcpImgUrl").asText());
+
+        HttpResponse<String> imageResponse = send("GET", "/images/tofu-braise.png", null, null);
+        assertEquals(200, imageResponse.statusCode());
+        assertTrue(imageResponse.headers().firstValue("Content-Type").orElse("").startsWith("image/png"));
+    }
+
+    @Test
     void existingPlanUsesManualShoppingCoverageBeforeNewMealComparison() throws Exception {
         String userID = "coverage_" + UUID.randomUUID().toString().substring(0, 8);
         assertEquals(200, send("POST", "/api/users/register", Map.of(

@@ -134,6 +134,7 @@ public class LocalRecipeSeedRunner {
         String kimchiRice = "https://images.unsplash.com/photo-1600688654899-379ec76aca42?auto=format&fit=crop&w=900&q=80";
         String eggRice = "/images/soy-egg-rice.png";
         String tunaRice = "/images/tuna-mayo-rice.png";
+        String braisedTofu = "/images/tofu-braise.png";
         String rice = "https://images.unsplash.com/photo-1768326119244-6b7055143e5f?auto=format&fit=crop&w=900&q=80";
         String bibimbap = "https://images.unsplash.com/photo-1741295017668-c8132acd6fc0?auto=format&fit=crop&w=900&q=80";
         String meal = "https://images.unsplash.com/photo-1775883376447-655984a514bd?auto=format&fit=crop&w=900&q=80";
@@ -147,8 +148,9 @@ public class LocalRecipeSeedRunner {
             case 900001 -> kimchiRice;
             case 900002 -> eggRice;
             case 900003 -> tunaRice;
+            case 900004 -> braisedTofu;
             case 900017, 900019 -> rice;
-            case 900004, 900005, 900006, 900007, 900013, 900021, 900023 -> meal;
+            case 900005, 900006, 900007, 900013, 900021, 900023 -> meal;
             case 900008, 900009, 900010, 900011 -> bibimbap;
             case 900012 -> chickenSalad;
             case 900014, 900015 -> meat;
