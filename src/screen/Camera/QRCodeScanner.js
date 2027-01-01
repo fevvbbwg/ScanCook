@@ -15,18 +15,16 @@ import { Camera, CameraType } from 'react-native-camera-kit';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 const QRCodeScanner = () => {
-  const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
   const [cameraAllowed, setCameraAllowed] = useState(Platform.OS !== 'android');
   const [currentBarcode, setCurrentBarcode] = useState('');
-  const ref = useRef(null);
+  const scanLocked = useRef(false);
   const requestController = useRef(null);
   const navigation = useNavigation();
   const route = useRoute();
   const { userID } = route.params || {};
 
   useEffect(() => {
-    setScanned(false);
     requestCameraPermission();
   }, []);
 
@@ -75,7 +73,7 @@ const QRCodeScanner = () => {
     const cleanBarcode = String(barcode).trim();
     if (!/^(?:\d{8}|\d{12,14})$/.test(cleanBarcode)) {
       Alert.alert('상품 바코드가 아니에요', '상품 정보 조회는 숫자 8자리 또는 12~14자리 코드만 지원해요.', [
-        { text: '다시 스캔', style: 'cancel', onPress: () => setScanned(false) },
+        { text: '다시 스캔', style: 'cancel', onPress: () => { scanLocked.current = false; } },
         { text: '직접 등록', onPress: () => openManualEntry(cleanBarcode) },
       ]);
       return;
@@ -156,7 +154,7 @@ const QRCodeScanner = () => {
     } catch (error) {
       if (!controller.signal.aborted) {
         Alert.alert('조회 결과가 없어요', '상품 정보를 불러오지 못했어요. 바코드를 보관하고 직접 등록할 수 있습니다.', [
-          { text: '다시 스캔', style: 'cancel', onPress: () => setScanned(false) },
+          { text: '다시 스캔', style: 'cancel', onPress: () => { scanLocked.current = false; } },
           { text: '직접 입력', onPress: () => openManualEntry(cleanBarcode) },
         ]);
       }
@@ -167,20 +165,20 @@ const QRCodeScanner = () => {
   };
 
   const onBarCodeRead = (event) => {
-    if (scanned) return;
-    setScanned(true);
+    if (scanLocked.current) return;
+    scanLocked.current = true;
     Vibration.vibrate(200);
 
     const codeValue = event.nativeEvent.codeStringValue;
     setCurrentBarcode(codeValue);
-    fetchFoodData(codeValue);
+    return fetchFoodData(codeValue);
   };
 
   return (
     <View style={styles.container}>
       {cameraAllowed ? <Camera
-        ref={ref}
         style={styles.scanner}
+        pointerEvents="none"
         cameraType={CameraType.Back}
         scanBarcode={true}
         onReadCode={onBarCodeRead}
@@ -207,7 +205,10 @@ const QRCodeScanner = () => {
           <>
             <Text style={styles.text}>식품 상품 바코드를 스캔하세요</Text>
 
-            <TouchableOpacity style={styles.button} onPress={() => setScanned(false)}>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => { scanLocked.current = false; }}
+            >
               <Text style={styles.buttonText}>다시 스캔</Text>
             </TouchableOpacity>
 
